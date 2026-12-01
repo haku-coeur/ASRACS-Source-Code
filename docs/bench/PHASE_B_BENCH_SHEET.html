@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASRACS Phase B Bench Sheet</title>
+<style>
+  @font-face { font-family: Barlow; src: url("../../dashboard/fonts/Barlow-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: Barlow; src: url("../../dashboard/fonts/Barlow-SemiBold.ttf"); font-weight: 600; }
+  :root {
+    --ink: #111827; --ink-2: #4b5563; --rule: #9ca3af; --rule-light: #d1d5db;
+    --accent: #1e3a5f; --fill: #f3f4f6; --warn: #8a4b00;
+  }
+  @page {
+    size: A4; margin: 13mm 12mm 15mm;
+    @bottom-left { content: "ASRACS-BT-B issue 5 · Phase B bench verification · firmware 0.9.0"; font: 7.5pt Barlow, sans-serif; color: #6b7280; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Barlow, sans-serif; color: #6b7280; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 9pt/1.32 Barlow, "Segoe UI", Arial, sans-serif; }
+  .sheet { max-width: 186mm; margin: 0 auto; }
+  h1 { font-size: 17pt; font-weight: 600; margin: 0; letter-spacing: 0.01em; }
+  h2 { font-size: 11pt; font-weight: 600; color: var(--accent); margin: 0 0 1.5mm;
+       padding-bottom: 1mm; border-bottom: 1.4pt solid var(--accent); display: flex; justify-content: space-between; gap: 4mm; }
+  h2 small { font-size: 7.5pt; font-weight: 400; color: var(--ink-2); align-self: flex-end; text-align: right; }
+  p { margin: 0 0 1.5mm; }
+  .lede { color: var(--ink-2); margin-top: 1mm; }
+  header.top { display: grid; grid-template-columns: 1fr auto; gap: 4mm; align-items: end;
+               border-bottom: 2pt solid var(--ink); padding-bottom: 2mm; margin-bottom: 3mm; }
+  .docid { text-align: right; font-size: 8pt; color: var(--ink-2); line-height: 1.4; }
+  .docid b { color: var(--ink); }
+  section { margin: 0 0 4mm; break-inside: avoid; }
+  section.flow { break-inside: auto; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 0.6pt solid var(--rule); padding: 1.1mm 1.4mm; vertical-align: top; text-align: left; }
+  th { background: var(--fill); font-weight: 600; font-size: 8pt; }
+  tr { break-inside: avoid; }
+  td.rec { background: #fff; }
+  table.steps td { height: 9mm; }
+  table.angles td { height: 7.5mm; }
+  td.pf { text-align: left; white-space: nowrap; font-size: 8pt; line-height: 1.7; }
+  td.pf .box { margin-left: 2.2mm; }
+  td.pf .box:first-child { margin-left: 0; }
+  .id { font-weight: 600; white-space: nowrap; }
+  .exp { color: var(--ink); }
+  .note { font-size: 8pt; color: var(--ink-2); }
+  .warn { color: var(--warn); font-weight: 600; }
+  .box { display: inline-block; width: 3.2mm; height: 3.2mm; border: 0.8pt solid var(--ink); vertical-align: -0.6mm; margin-right: 1mm; }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 0.6pt solid var(--rule); }
+  .fields div { border: 0.6pt solid var(--rule-light); padding: 1mm 1.4mm 5mm; font-size: 7.5pt; color: var(--ink-2); }
+  .fields div.wide { grid-column: span 3; }
+  .fields div.two { grid-column: span 2; }
+  .checklist { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 6mm; }
+  .checklist li { break-inside: avoid; margin: 0 0 1.2mm; padding-left: 5mm; text-indent: -5mm; }
+  .stop { border: 1.2pt solid var(--warn); padding: 1.6mm 2mm; margin: 0 0 3mm; font-size: 8.5pt; }
+  .stop b { color: var(--warn); }
+  .w-id { width: 9mm; } .w-pf { width: 17mm; } .w-rec { width: 36mm; } .w-exp { width: 47mm; }
+  .angles td, .angles th { text-align: center; }
+  .angles td:first-child, .angles th:first-child { text-align: left; }
+  .blank { height: 9mm; }
+  .page-break { break-before: page; }
+  .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-top: 2mm; }
+  .sign div { border-top: 0.8pt solid var(--ink); margin-top: 16mm; padding-top: 1mm; font-size: 7.5pt; color: var(--ink-2); }
+  @media screen {
+    body { background: #e5e7eb; padding: 10mm 0; }
+    .sheet { background: #fff; padding: 12mm; box-shadow: 0 2px 10px #0002; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+
+<header class="top">
+  <div>
+    <h1>ASRACS Phase B bench verification</h1>
+    <p class="lede">Version B servo-only rig · SG90 180° positional servo firmware · B1–B12 servos unplugged, B13–B18 servos live · fill in by hand, one sheet per board</p>
+  </div>
+  <div class="docid">
+    <b>ASRACS-BT-B</b> · issue 5 · 23 Nov 2026<br>
+    Firmware 0.9.0 · rig protocol v6 · <code>esp32:esp32:esp32</code><br>
+    App image SHA-256 <b>318862fd…224ae685</b>
+  </div>
+</header>
+
+<section>
+  <div class="fields">
+    <div>Date</div><div>Tester</div><div>Independent witness</div>
+    <div>Board markings / seller</div><div>USB-UART chip (e.g. CH340)</div><div>Flash size (esptool)</div>
+    <div class="two">SHA-256 of the flashed <code>ASRACS_ESP32.ino.bin</code> (first/last 8 hex)</div><div>Arduino core / upload settings</div>
+    <div>GY-521 marking / regulator fitted?</div><div>Room temperature</div><div>Dashboard host (OS, Chrome/Edge version)</div>
+  </div>
+</section>
+
+<div class="stop"><b>Scope.</b> Firmware 0.9.0 drives the servos. <b>B1–B12</b> check the board, switch, IMU and signal lines with both servos <b>unplugged</b> (hardware reference items 1–4 and 7). <b>B13–B18</b> check the SG90 servos, in order. <b>Fit the horns level in B13</b> before any powered calibration. This sheet does not close the open gates in Safety assessment §6. Stop and record a finding if anything differs from "Expected".</div>
+
+<section>
+  <h2>Before you start <small>tick every box</small></h2>
+  <ul class="checklist">
+    <li><span class="box"></span>Both servos <b>unplugged</b> from J2/J3 for B1–B12.</li>
+    <li><span class="box"></span>For B14–B18: end stops at about ±35°, model balanced on the dowel, hands outside the swept volume, switch within reach.</li>
+    <li><span class="box"></span>ESP32 powered from laptop USB only; adapter <b>not</b> on VIN (B-E1).</li>
+    <li><span class="box"></span>J1 adapter polarity and C1 polarity checked before connecting.</li>
+    <li><span class="box"></span>Firmware 0.9.0 flashed; image hash recorded above matches the build.</li>
+    <li><span class="box"></span>IMU calibrated or ready to calibrate; rig on a stable, level surface.</li>
+    <li><span class="box"></span>Dashboard served with <code>npm start</code>; Arduino Serial Monitor closed.</li>
+    <li><span class="box"></span>Results will be copied into <code>docs/TESTING.md</code> → "Hardware".</li>
+    <li><span class="box"></span>Scope/logic-analyser probes on GND reference; no probe touches 5 V and a GPIO together.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Equipment <small>record model / serial</small></h2>
+  <table>
+    <colgroup><col style="width:44%"><col></colgroup>
+    <tr><th>Item</th><th>Model / serial / calibration date</th></tr>
+    <tr><td>Digital multimeter</td><td class="rec"></td></tr>
+    <tr><td>Oscilloscope or logic analyser, ≥ 2 channels, ≥ 1 MS/s</td><td class="rec"></td></tr>
+    <tr><td>Digital inclinometer or known-angle jig (±0.2°)</td><td class="rec"></td></tr>
+    <tr><td>Dummy load for the servo rail, e.g. 10 Ω / 5 W (optional, B2)</td><td class="rec"></td></tr>
+    <tr><td>Jumper wire for fault injection</td><td class="rec"></td></tr>
+    <tr><td>Servo tester or signal generator, 50 Hz, 1.0–2.0 ms (B13)</td><td class="rec"></td></tr>
+    <tr><td>Stopwatch; obstacle block for the stall test (B18)</td><td class="rec"></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B1 · Identity and electrical checks <small>HW ref item 1 · audit F13</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">1.1</td><td>Open the dashboard, Connected, select the port. Read Settings → protocol line.</td><td class="exp">"Rig protocol v6 · boot …"; identity accepted; event "ESP32 reset reason: …"; System leaves Initializing</td><td class="rec">boot ID:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">1.2</td><td>Measure ESP32 3V3 pin to GND, switch open.</td><td class="exp">3.20–3.46 V (MPU-6050 VDD max 3.46 V)</td><td class="rec">V</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">1.3</td><td>Measure GY-521 VCC pin and, if reachable, the regulator output.</td><td class="exp">VCC ≈ 3V3; die supply 2.375–3.46 V</td><td class="rec">VCC:<br>die:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">1.4</td><td>Measure SDA and SCL idle-high voltage.</td><td class="exp">≈ 3.3 V, <b>never 5 V</b> (ESP32 not 5 V tolerant)</td><td class="rec">SDA:<br>SCL:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">1.5</td><td>Measure AD0 to GND.</td><td class="exp">&lt; 0.8 V (address 0x68)</td><td class="rec">V</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">1.6</td><td>Continuity: VIN to J1+ and VIN to +5V_SW.</td><td class="exp">Open circuit (VIN unconnected per B-E1)</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B2 · Switch poles and servo rail <small>HW ref item 2 · FMEA SW1A/D4</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">2.1</td><td>Unpowered: continuity J1+ → +5V_SW with SW1 closed, then open.</td><td class="exp">Closed &lt; 1 Ω; open = no continuity</td><td class="rec">closed Ω:<br>open:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">2.2</td><td>Unpowered: continuity D4 → GND with SW1 closed, then open.</td><td class="exp">Closed &lt; 1 Ω; open = no continuity</td><td class="rec">closed Ω:<br>open:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">2.3</td><td>Operate SW1 ten times; confirm both poles change together each time.</td><td class="exp">10 / 10 in step</td><td class="rec">/ 10</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">2.4</td><td>Powered, J1 adapter on, dummy load on +5V_SW. Measure rail closed; open SW1 and scope the rail decay.</td><td class="exp">≈ 5 V closed; decays toward 0 V after opening (C1 discharge)</td><td class="rec">closed V:<br>to &lt; 1 V in ms:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">2.5</td><td>Disconnect the D4 wire at the switch (fail-open).</td><td class="exp">Dashboard System = Standby; LED heartbeat</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B3 · Switch timing in firmware <small>CH1 = D4, CH2 = D2 LED pin · calibrated IMU, rig still</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">3.1</td><td>Switch closed, IMU valid (LED on). Open SW1; trigger on D4 rising.</td><td class="exp">D2 falls within 20 ms (kill is immediate, next 10 ms tick)</td><td class="rec">ms (3 runs):</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">3.2</td><td>Close SW1; trigger on the last D4 falling edge.</td><td class="exp">D2 rises 30–40 ms after the last bounce (30 ms debounce)</td><td class="rec">ms (3 runs):</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">3.3</td><td>Capture contact bounce on closing.</td><td class="exp">Bounce ends &lt; 30 ms (else the arm is delayed, never wrong)</td><td class="rec">worst ms:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">3.4</td><td>Power up with SW1 already closed.</td><td class="exp">System "Setup required · Switch was closed at power-up: open it once"; not armed; clears after one open</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">3.5</td><td>Fault injection: SW1 open, jumper D4 to GND.</td><td class="exp">Reads enabled (known FMEA limitation; rail still off via SW1A)</td><td class="rec">System shows:</td><td class="pf"><span class="box"></span>noted</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B4 · Status LED (D2) <small>audit F6 · presence and polarity unverified</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Condition</th><th>Expected pattern</th><th>Observed</th><th>P / F</th></tr>
+    <tr><td class="id">4.1</td><td>Switch open (killed)</td><td>Off</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">4.2</td><td>IMU calibration running (switch open)</td><td>Off</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">4.3</td><td>Switch closed, IMU SDA unplugged</td><td>Off</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">4.4</td><td>Switch closed, IMU valid (armed)</td><td>On</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">4.5</td><td>Servo calibration running (fill in at B15)</td><td>On</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">4.6</td><td>Servos following (fill in at B16)</td><td>On</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">4.7</td><td>Servo or IMU fault latched (fill in at B18)</td><td>Off</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">4.8</td><td>LED polarity</td><td>Lit when D2 is HIGH</td><td class="rec">lit when:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B5 · USB detach, reconnect and auto-reset <small>HW ref item 3 · requirement R2/R4</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">5.1</td><td>Active with the board on USB but dashboard disconnected. Click Connect; compare boot ID before and after.</td><td class="exp">Record whether opening the port resets the board (auto-reset). A reset clears the RAM log</td><td class="rec">reset on open? Y / N</td><td class="pf"><span class="box"></span>noted</td></tr>
+    <tr><td class="id">5.2</td><td>Connected and Active: close the browser tab for 30 s (cable stays in).</td><td class="exp">LED unchanged: controller keeps running</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">5.3</td><td>Reopen the dashboard, connect, read the boot ID and retrieve the onboard log.</td><td class="exp">If no auto-reset: same boot ID; log rows cover the 30 s gap; link flag was down</td><td class="rec">boot ID:<br>rows in gap:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">5.4</td><td>Unplug the USB cable for 10 s, replug.</td><td class="exp">Controller off while unplugged (drawn design, audit F13); new boot ID; RAM log empty</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B6 · IMU calibration <small>HW ref item 4 · switch open, rig still</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">6.1</td><td>Calibrate at level three times; after each, read pitch and roll at rest.</td><td class="exp">Each completes; readings within ±0.3° of each other</td><td class="rec">P: &nbsp;&nbsp;/&nbsp;&nbsp;/<br>R: &nbsp;&nbsp;/&nbsp;&nbsp;/</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">6.2</td><td>Close SW1 and try to calibrate.</td><td class="exp">Calibrate disabled / refused</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">6.3</td><td>Rock the rig gently during calibration.</td><td class="exp">"IMU calibration failed"; Calibration "Required"</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">6.4</td><td>Tilt the rig 20° and calibrate.</td><td class="exp">Fails (mounting offset limit ±15°)</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B7 · Known-angle accuracy and sign convention <small>safety A5 · calibrate at level first</small></h2>
+  <p class="note">Signs: nose up = positive pitch; right wing down = positive roll. Hold each angle still for 5 s and read the Pitch/Bank readouts. Pass: |error| ≤ 1.0° and correct sign.</p>
+  <table class="angles">
+    <colgroup><col style="width:20%"><col><col><col><col style="width:17mm"></colgroup>
+    <tr><th>Set angle</th><th>Reference (inclinometer)</th><th>Displayed</th><th>Error</th><th>P / F</th></tr>
+    <tr><td>Pitch +20°</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Pitch +10°</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Pitch +5°</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Level</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Pitch −5°</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Pitch −10°</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Roll +20° (right down)</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Roll +10°</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Roll +5°</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Roll −5°</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Roll −10°</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td>Roll −20° (left down)</td><td></td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B8 · IMU loss and recovery <small>HW ref item 4 · FMEA MPU6050 link · audit F16</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">8.1</td><td>Active: unplug the GY-521 SDA wire. Note the errors count before and after.</td><td class="exp">System Fault; attitude blanked; LED off; within about 0.5 s Servo fault "IMU fault" (five failed reads, bus reset)</td><td class="rec">errors: &nbsp;&nbsp;→</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">8.2</td><td>Leave unplugged 30 s; watch telemetry age and drops in Settings.</td><td class="exp">Telemetry stays current (no stall from retries); drops unchanged</td><td class="rec">drops: &nbsp;&nbsp;→</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">8.3</td><td>Reconnect SDA.</td><td class="exp">IMU valid again (same boot ID, no reset); the IMU fault stays latched until SW1 is opened and closed</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B9 · Servo signal lines through power-up and reset <small>HW ref item 7 · safety A2 · servos unplugged</small></h2>
+  <p class="note">CH1 = D27 (SERVO_L), CH2 = D13 (SERVO_R), single-shot trigger on the 3V3 rail rising. A servo responds to pulses of about 0.5–2.5 ms. Pass: each line stays below 0.8 V, or any high excursion is shorter than 100 µs. Otherwise record a finding for the pull-down action (plan P3).</p>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col style="width:36mm"><col style="width:36mm"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Event</th><th>D27 max level / width</th><th>D13 max level / width</th><th>P / F</th></tr>
+    <tr><td class="id">9.1</td><td>Power-up (plug USB)</td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">9.2</td><td>EN / reset button</td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">9.3</td><td>Dashboard opens the port (auto-reset, if seen in 5.1)</td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">9.4</td><td>Firmware upload</td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">9.5</td><td>Switch closed, armed, servos not calibrated, 10 s capture</td><td></td><td></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B10 · Reset causes <small>HW ref item 7 · diagnostic flag 2048</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">10.1</td><td>Press EN; read Degraded reasons in the System panel.</td><td class="exp">No "recovered from an abnormal reset"</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">10.2</td><td><i>Optional, lab supply only:</i> lower the USB 5 V until the board browns out, then restore.</td><td class="exp">After recovery: "recovered from an abnormal reset"; switch re-read</td><td class="rec">brownout at V:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F<br><span class="box"></span>n/a</td></tr>
+    <tr><td class="id">10.3</td><td><i>Watchdog:</i> needs a separate test build that blocks <code>loop()</code> for more than 3 s. The release has no stall command.</td><td class="exp">Reset 3–4 s after the stall; flag 2048 reported</td><td class="rec">reset after s:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F<br><span class="box"></span>n/a</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B11 · Telemetry rate and soak <small>roadmap Phase B · serial</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">11.1</td><td>Read <code>seq</code> and uptime in the Settings protocol line; read again about 60 s later.</td><td class="exp">Δseq / Δuptime = 20 per second ± 2%</td><td class="rec">Δseq:<br>Δs:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">11.2</td><td>Leave Connected for 1 h, switch closed. Note drops and errors at start and end.</td><td class="exp">No unexplained increase; no stale-telemetry events</td><td class="rec">drops: &nbsp;&nbsp;→<br>errors: &nbsp;&nbsp;→</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>B12 · Measured pitch in the dashboard <small>servos unplugged · Connected</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">12.1</td><td>Tilt the model by hand to +10° and −10° (inclinometer).</td><td class="exp">Readout "Pitch · IMU" within 1° of B7; bank readout labelled virtual</td><td class="rec">+10:<br>−10:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">12.2</td><td>Read the System panel and the state pill.</td><td class="exp">System "Setup required · Calibrate the servos"; pill Standby; flight paused</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">12.3</td><td>Press the toolbar Calibrate servos with the servos unplugged.</td><td class="exp">Starts (sends BENCH_CAL_UNCOUPLED), then fails safe: NO_ROTATION (or NO_STOP); LED off; nothing saved</td><td class="rec">fault:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section class="page-break">
+  <h2>B13 · SG90 180° servo behaviour <small>one servo, no horn · servo tester</small></h2>
+  <p class="note">Power one servo from the switched rail (SW1 closed). Drive its signal from the servo tester, not the ESP32.</p>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">13.1</td><td>Tester at 1.5 ms, then 1.0 ms, then 2.0 ms.</td><td class="exp">Horn goes to a fixed angle for each and stays there; record roughly where</td><td class="rec">1.5:<br>1.0:<br>2.0:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">13.2</td><td>At 2.0 ms, pull the signal lead off (floating), then move it to GND.</td><td class="exp">Servo goes limp (horn can be turned by hand with light force); no turning on its own</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">13.3</td><td>Repeat for the second servo.</td><td class="exp">Same result</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">13.4</td><td>Set the tester to 1.5 ms; fit each horn on the spline so it points <b>level</b> (closest tooth).</td><td class="exp">Both horns level at 1.5 ms; this keeps the first calibration pulse from swinging the model</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+  <p class="note warn">If a servo keeps turning with no signal, it is a continuous-rotation servo, not an SG90 180°: do not use it with this firmware.</p>
+</section>
+<section>
+  <h2>B14 · Arming with servos connected <small>CH1 = D27, CH2 = D13 · horns and model fitted</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">14.1</td><td>SW1 open. Power up, connect the dashboard.</td><td class="exp">System Standby; D27/D13 flat LOW; servos still</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">14.2</td><td>Close SW1.</td><td class="exp">System "Setup required · Calibrate the servos"; LED on; no pulses; no motion</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">14.3</td><td>Power-cycle the board with SW1 closed. Press Calibrate both.</td><td class="exp">Refused: "open and close the physical switch once"; no pulses</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">14.4</td><td>Open SW1, then close it.</td><td class="exp">Event "Switch closed: servos armed."</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+<section>
+  <h2>B15 · Servo calibration <small>first run: model within ±3° of level (set by hand, switch open) · hands clear · open SW1 before touching a horn</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">15.1</td><td><b>Right</b> horn off the dowel. Calibration "Left servo only", Calibrate left. Scope D13; time it.</td><td class="exp">Steps 1–5; model moves about 6° up, 6° down, back; D13 never pulses; status "Left done · right needed"; well under 60 s</td><td class="rec">time s:<br>max travel °:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">15.2</td><td>Still half-calibrated, SW1 closed: move the stick.</td><td class="exp">No pulses, no motion: the rig stays off</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">15.3</td><td>Right horn on, <b>left</b> horn off. "Right servo only", Calibrate right. Scope D27.</td><td class="exp">D27 never pulses; status "Calibrated"; opposite direction to the left if mirrored</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">15.4</td><td>Record Settings → Servos.</td><td class="exp">Level pulses 1000–2000 µs (near 1500 if horns fitted level); pulse per degree about 9–12 µs</td><td class="rec">L µs / µs per °:<br>R µs / µs per °:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">15.5</td><td>Both horns on. "Pair check", Check pair.</td><td class="exp">Passes ("both servos agree"); no buzzing or straining while it holds</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">15.6</td><td>Repeat 15.1–15.3 once more.</td><td class="exp">Level pulses within 8 µs of the first run</td><td class="rec">L:<br>R:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">15.7</td><td>Power-cycle; reconnect.</td><td class="exp">Settings shows Calibrated with the same values</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">15.8</td><td>Start a calibration, open SW1 during step 3.</td><td class="exp">Standby; servos limp; previous values kept</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+<section>
+  <h2>B16 · Positioning and the flight loop <small>Connected · start at 10 °/s</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">16.1</td><td>Set Ramp speed 10. With the switch closed, System goes Active and the engine commands trim.</td><td class="exp">Model reaches the target smoothly with no jump when the signal comes on; within 1.5° of the target; L/R pulses shown while holding</td><td class="rec">target / measured:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">16.2</td><td>Hold a steady stick pull until the target is about +15°. Record (Record → Stop).</td><td class="exp">Settles within 1.5°; peak rate in the CSV ≤ 10 °/s</td><td class="rec">peak °/s:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">16.3</td><td>Push to about −10°.</td><td class="exp">As 16.2</td><td class="rec">peak °/s:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">16.4</td><td>Ramp speed 15 (the default), then 40; repeat 16.2.</td><td class="exp">Peak ≤ the ramp speed; no oscillation about the target</td><td class="rec">peak °/s:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">16.5</td><td>Hold one target for 60 s.</td><td class="exp">Stays within 1.5°; no buzzing or straining (servos agree); servos not hot</td><td class="rec">creep °:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">16.6</td><td>Protection off, full pull and hold.</td><td class="exp">Target stops at 30°; model ≤ 30°; PITCH chip lights above 25° measured</td><td class="rec">max °:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+<section>
+  <h2>B17 · Every stop path <small>CH1 = D27, CH2 = D13 · model moving at 10 °/s</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">17.1</td><td>Open SW1.</td><td class="exp">Pulses end within 20 ms; rail decays; System Standby</td><td class="rec">ms:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">17.2</td><td>Press Escape.</td><td class="exp">Pulses end within about 100 ms; System "Servos stopped"; flight paused; Resume servos restarts</td><td class="rec">ms:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">17.3</td><td>Close the browser tab.</td><td class="exp">Pulses end 500–600 ms after the last target</td><td class="rec">ms:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">17.4</td><td>Unplug the GY-521 SDA wire.</td><td class="exp">Pulses end within 20 ms; System Fault</td><td class="rec">ms:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">17.5</td><td>Unplug the USB cable (controller off).</td><td class="exp">Servos stop (relies on B13)</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+<section>
+  <h2>B18 · Limits and faults <small>LED off on every fault</small></h2>
+  <table class="steps">
+    <colgroup><col class="w-id"><col><col class="w-exp"><col class="w-rec"><col class="w-pf"></colgroup>
+    <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
+    <tr><td class="id">18.1</td><td>Place the obstacle block at about +12°; command about +20°.</td><td class="exp">STALL within about 5 s (trim saturates, then 1.5 s without motion); pulses off; LED off</td><td class="rec">s:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">18.2</td><td>Remove the block; press Stop servos, then Resume servos.</td><td class="exp">Fault cleared; the model follows again</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">18.3</td><td>Close the dashboard (no targets), switch closed. Tilt the model by hand past 32° toward the end stop.</td><td class="exp">Fault LIMIT; LED off; no pulses</td><td class="rec">trip at °:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">18.4</td><td>Reconnect. Still beyond 30°, press Stop servos. Then bring the model below 30° and press it again.</td><td class="exp">First press: LIMIT stays. Second press: fault clears (opening SW1 also clears it)</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Findings and sign-off</h2>
+  <table>
+    <colgroup><col style="width:14mm"><col><col style="width:40mm"></colgroup>
+    <tr><th>Step</th><th>Finding / deviation from expected</th><th>Action (plan / FMEA ref)</th></tr>
+    <tr><td class="blank"></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td></tr>
+    <tr><td class="blank"></td><td></td><td></td></tr>
+  </table>
+  <p class="note" style="margin-top:2mm">Result: <span class="box"></span>All pass &nbsp; <span class="box"></span>Pass with findings &nbsp; <span class="box"></span>Fail — do not use the servos. Passing does not close safety gates 1–3, 5 or 8.</p>
+  <div class="sign"><div>Tester signature and date</div><div>Independent witness signature and date</div></div>
+</section>
+
+</main>
+</body>
+</html>

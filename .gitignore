@@ -1,0 +1,16 @@
+# Dependencies and tool caches
+node_modules/
+.tools/
+.zig-cache/
+.zig-local/
+# Build output (the generated sketch firmware/ASRACS_ESP32/ASRACS_ESP32.ino is kept)
+build/
+builds/*
+!builds/validation/
+# Local scratch and editor files
+.tmp/
+tmp/
+*.log.tmp
+~$*
+.DS_Store
+Thumbs.db

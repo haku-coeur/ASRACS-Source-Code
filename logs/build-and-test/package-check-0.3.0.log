@@ -1,0 +1,54 @@
+
+> test
+> node --test tests/*.test.mjs dashboard/test/*.test.mjs
+
+✔ tape pointer preview and cancellation do not send a virtual command (7.1548ms)
+✔ keyboard changes commit on key release and stale telemetry blocks edits (2.7984ms)
+✔ exact editor rejects blank and out-of-range values, Escape cancels, Enter commits (1.1607ms)
+✔ connect and reconnect request Q only and accept device config (4.8273ms)
+✔ coalesced tape edits retain all fields through old telemetry and V/Q acknowledgements (2.5061ms)
+✔ stale and boot changes clear queued edits and block further V writes (1.2489ms)
+✔ malformed identity cannot enable commands and old sequence is ignored (0.533ms)
+✔ ACK and Q snapshot do not resend V when virtual speed evolves or rounds (0.7578ms)
+✔ lost V acknowledgement queries before any retry and leaves ambiguous edit for review (1.328ms)
+✔ same synchronous simulator wire path settles V without duplicate replay (3.4518ms)
+✔ MQ-9 mesh is tied to final plan sources and full-size shaft axes (13.7253ms)
+✔ exported MQ-9 mesh has finite nondegenerate triangles and symmetric span (13.0122ms)
+✔ MQ-9 renderer builds separate airframe and animated pusher propeller (9.6265ms)
+✔ serial transport frames chunks, writes LF and cleans locks on explicit close (10.3521ms)
+✔ unexpected serial end closes and notifies once (16.8595ms)
+✔ overlong frame is discarded through LF and next valid frame survives (31.0285ms)
+✔ static route whitelist rejects malformed and escaped paths (2.7028ms)
+✔ server serves dashboard and simulation modules (18.8567ms)
+✔ invalid IMU produces angle gaps while virtual altitude remains (2.9667ms)
+✔ source or boot change cannot bridge trend histories (0.4215ms)
+✔ trend remains bounded to recent samples (2.9717ms)
+✔ pinned local Three.js modules match registry tarball files (16.5486ms)
+✔ loopback server serves local Three.js modules as JavaScript (7.8861ms)
+✔ browser import map resolves scene dependencies locally (5.5337ms)
+✔ protocol accepts exact wire shapes and converts booleans (3.199ms)
+✔ parser accepts firmware sketch telemetry format and field placement (0.228ms)
+✔ malformed telemetry and identity are discarded in full (0.4251ms)
+✔ host command builders reject invalid IDs, gaps, and nonfinite values (0.6219ms)
+✔ simulation wire commands, switch priority, calibration, and faults (4.8453ms)
+✔ virtual configuration is atomic and recovery requires safe dwell (1.3696ms)
+✔ reboot rotates identity and clears liveness and pending calibration (0.4663ms)
+✔ read-only Q synchronization preserves device virtual configuration (0.5001ms)
+✔ heartbeat freshness and link fault are visible without stopping device telemetry (1.5793ms)
+✔ command boundary and malformed lines never mutate virtual configuration (0.6645ms)
+✔ calibration failure stays latched until another valid calibration (1.281ms)
+✔ time stepping and generated command size are deterministic (0.7047ms)
+✔ malformed numeric fuzz never becomes a telemetry frame (1.6853ms)
+✔ virtual recovery uses speed margin and landing timeout (94.4212ms)
+✔ checked-in single Arduino sketch is byte-for-byte current (297.4223ms)
+✔ single sketch embeds all modular sources with matching digests and no local includes (9.9714ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 653.1463
+firmware native tests: 4 suites passed
+Native/simulation parity passed: 3,4,10.000,960.875,-234.566,0.000

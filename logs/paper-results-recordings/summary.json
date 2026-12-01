@@ -1,0 +1,259 @@
+{
+  "test2_ramp10": {
+    "virtualPitch": {
+      "deadTime": 0.18,
+      "riseTime": 1.41,
+      "timeTo90": 1.88,
+      "settlingTime": 4.87,
+      "overshoot": 1.53
+    },
+    "commandedPitch": {
+      "deadTime": 0.15,
+      "riseTime": 1.38,
+      "timeTo90": 1.81,
+      "settlingTime": 4.87,
+      "overshoot": 1.67
+    },
+    "actualPitch": {
+      "deadTime": 0.16,
+      "riseTime": 1.41,
+      "timeTo90": 1.87,
+      "settlingTime": 4.86,
+      "overshoot": 1.6
+    },
+    "dashboardPitch": {
+      "deadTime": 0.2,
+      "riseTime": 1.4,
+      "timeTo90": 1.9,
+      "settlingTime": 4.9,
+      "overshoot": 1.6
+    }
+  },
+  "test2_ramp15": {
+    "virtualPitch": {
+      "deadTime": 0.18,
+      "riseTime": 1.41,
+      "timeTo90": 1.88,
+      "settlingTime": 4.87,
+      "overshoot": 1.53
+    },
+    "commandedPitch": {
+      "deadTime": 0.15,
+      "riseTime": 1.38,
+      "timeTo90": 1.81,
+      "settlingTime": 4.87,
+      "overshoot": 1.67
+    },
+    "actualPitch": {
+      "deadTime": 0.16,
+      "riseTime": 1.4,
+      "timeTo90": 1.86,
+      "settlingTime": 4.86,
+      "overshoot": 1.6
+    },
+    "dashboardPitch": {
+      "deadTime": 0.2,
+      "riseTime": 1.4,
+      "timeTo90": 1.9,
+      "settlingTime": 4.9,
+      "overshoot": 1.6
+    }
+  },
+  "test1_table3": [
+    {
+      "t": 0,
+      "actualPitch": 3.65,
+      "actualGamma": -0.22,
+      "actualAoA": 3.87,
+      "virtualPitch": 3.91,
+      "virtualGamma": 0,
+      "virtualAoA": 3.91,
+      "aoaDifference": -0.04
+    },
+    {
+      "t": 0.5,
+      "actualPitch": 4.35,
+      "actualGamma": -0.03,
+      "actualAoA": 4.38,
+      "virtualPitch": 4.64,
+      "virtualGamma": 0.2,
+      "virtualAoA": 4.44,
+      "aoaDifference": -0.06
+    },
+    {
+      "t": 1,
+      "actualPitch": 6.08,
+      "actualGamma": 0.86,
+      "actualAoA": 5.22,
+      "virtualPitch": 6.32,
+      "virtualGamma": 1.09,
+      "virtualAoA": 5.23,
+      "aoaDifference": 0
+    },
+    {
+      "t": 2,
+      "actualPitch": 9.95,
+      "actualGamma": 4.13,
+      "actualAoA": 5.82,
+      "virtualPitch": 10,
+      "virtualGamma": 4.23,
+      "virtualAoA": 5.77,
+      "aoaDifference": 0.06
+    },
+    {
+      "t": 3,
+      "actualPitch": 11.78,
+      "actualGamma": 6.69,
+      "actualAoA": 5.09,
+      "virtualPitch": 11.71,
+      "virtualGamma": 6.61,
+      "virtualAoA": 5.1,
+      "aoaDifference": -0.01
+    },
+    {
+      "t": 5,
+      "actualPitch": 10.24,
+      "actualGamma": 6.02,
+      "actualAoA": 4.22,
+      "virtualPitch": 10.24,
+      "virtualGamma": 5.87,
+      "virtualAoA": 4.36,
+      "aoaDifference": -0.14
+    }
+  ],
+  "test2_ramp40": {
+    "virtualPitch": {
+      "deadTime": 0.18,
+      "riseTime": 1.41,
+      "timeTo90": 1.88,
+      "settlingTime": 4.87,
+      "overshoot": 1.53
+    },
+    "commandedPitch": {
+      "deadTime": 0.15,
+      "riseTime": 1.38,
+      "timeTo90": 1.81,
+      "settlingTime": 4.87,
+      "overshoot": 1.67
+    },
+    "actualPitch": {
+      "deadTime": 0.16,
+      "riseTime": 1.4,
+      "timeTo90": 1.86,
+      "settlingTime": 4.86,
+      "overshoot": 1.6
+    },
+    "dashboardPitch": {
+      "deadTime": 0.2,
+      "riseTime": 1.4,
+      "timeTo90": 1.9,
+      "settlingTime": 4.9,
+      "overshoot": 1.6
+    }
+  },
+  "test3_table5": [
+    {
+      "rampSpeed": 10,
+      "targetSentMs": 40,
+      "firstServoMovementMs": 60,
+      "firstDashboardChangeMs": 100,
+      "timeTo90s": 0.96,
+      "theoreticalS": 0.96
+    },
+    {
+      "rampSpeed": 15,
+      "targetSentMs": 40,
+      "firstServoMovementMs": 60,
+      "firstDashboardChangeMs": 100,
+      "timeTo90s": 0.65,
+      "theoreticalS": 0.66
+    },
+    {
+      "rampSpeed": 40,
+      "targetSentMs": 40,
+      "firstServoMovementMs": 60,
+      "firstDashboardChangeMs": 100,
+      "timeTo90s": 0.28,
+      "theoreticalS": 0.29
+    }
+  ],
+  "test4_table6": [
+    {
+      "scenario": "deceleration",
+      "protection": "on",
+      "peakAoA": 14.4,
+      "firstCaution": 26.3,
+      "stallWarning": 26.7,
+      "stall": "",
+      "leadTime": null,
+      "minSpeedKt": 56.3,
+      "stalled": false
+    },
+    {
+      "scenario": "deceleration",
+      "protection": "off",
+      "peakAoA": 68.8,
+      "firstCaution": 26.3,
+      "stallWarning": 26.7,
+      "stall": 29.9,
+      "leadTime": 3.6,
+      "minSpeedKt": 54.1,
+      "stalled": true
+    },
+    {
+      "scenario": "pull-up",
+      "protection": "on",
+      "peakAoA": 10.6,
+      "firstCaution": 9.9,
+      "stallWarning": "",
+      "stall": "",
+      "leadTime": null,
+      "minSpeedKt": 61.7,
+      "stalled": false
+    },
+    {
+      "scenario": "pull-up",
+      "protection": "off",
+      "peakAoA": 15.4,
+      "firstCaution": 5.1,
+      "stallWarning": 5.1,
+      "stall": 11.8,
+      "leadTime": 6.7,
+      "minSpeedKt": 47.1,
+      "stalled": true
+    },
+    {
+      "scenario": "turn",
+      "protection": "on",
+      "peakAoA": 14.1,
+      "firstCaution": 7,
+      "stallWarning": 7.6,
+      "stall": "",
+      "leadTime": null,
+      "minSpeedKt": 63.4,
+      "stalled": false
+    },
+    {
+      "scenario": "turn",
+      "protection": "off",
+      "peakAoA": 14.9,
+      "firstCaution": 7,
+      "stallWarning": 7.6,
+      "stall": "",
+      "leadTime": null,
+      "minSpeedKt": 62.3,
+      "stalled": false
+    }
+  ],
+  "test5": {
+    "stallAt": 11.77,
+    "protectionOnAt": 12.8,
+    "enterRecoveryAfterOn": 0.01,
+    "peakAoA": 15.4,
+    "peakPitchBeforeStall": 33.3,
+    "aoaBelow15IntoRecovery": 0.42,
+    "aoaBelow8IntoRecovery": 2.92,
+    "conditionsMetIntoRecovery": 3.42,
+    "minPitchAfterOn": -17
+  }
+}

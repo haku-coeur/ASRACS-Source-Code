@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ASRACS · Flight Analysis</title>
+  <link rel="stylesheet" href="/dashboard/analysis/analysis.css">
+  <script type="module" src="/dashboard/analysis/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Return to live cockpit">
+      <span class="brand-mark" aria-hidden="true">✦</span><span><b>ASRACS</b><small>Flight analysis</small></span>
+    </a>
+    <div class="top-meta"><span class="offline">OFFLINE · READ ONLY</span><a href="/">Live cockpit ↗</a></div>
+  </header>
+  <main>
+    <div class="intro"><div><span class="eyebrow">POST OPERATION / LOCAL FILE</span>
+      <h1>Flight analysis</h1><p>Review recorded telemetry, onboard RAM logs, or a documented historical excerpt. Files stay in this browser. This page has no device connection or command controls.</p></div>
+      <span class="scope">Recorded · estimated · simulated<br>shown separately</span></div>
+
+    <section class="import-panel" id="drop-zone" aria-label="Import flight log">
+      <div><b>Load a local recording</b><p>Recorder CSV, onboard RAM CSV or H/R text, raw device I/T text, historical excerpt CSV, or MSFS simulator CSV. Maximum 16 MiB / 50,000 records.</p></div>
+      <label class="file-button">Choose file<input id="file-input" type="file" accept=".csv,.txt,.log,text/csv,text/plain"></label>
+    </section>
+    <p class="message" id="message" role="status">Select a file to begin. No data is uploaded.</p>
+
+    <div id="workspace" hidden>
+      <section class="summary" aria-label="Import summary">
+        <div><small>FILE</small><strong id="summary-file">—</strong></div>
+        <div><small>FORMAT</small><strong id="summary-format">—</strong></div>
+        <div><small>RECORDS</small><strong id="summary-records">—</strong></div>
+        <div><small>SESSIONS</small><strong id="summary-sessions">—</strong></div>
+        <div><small>MISSING SEQUENCES</small><strong id="summary-missing">—</strong></div>
+        <div><small>INTEGRITY FINDINGS</small><strong id="summary-issues">—</strong></div>
+      </section>
+
+      <section class="panel historical-summary" id="historical-summary" aria-label="Historical channel statistics" hidden>
+        <div class="panel-head"><div><span class="eyebrow">SOURCE CHANNELS</span><h2>Recorded channel summary</h2></div></div>
+        <p>Counts and intervals use observed cells only. Blank slots remain blank; no values are inferred.</p>
+        <div class="historical-table-wrap"><table><thead><tr><th scope="col">Channel</th><th scope="col">Observed / blank</th><th scope="col">Min–max</th><th scope="col">Sample interval<br>median / max</th><th scope="col">First → last</th><th scope="col">Change</th></tr></thead><tbody id="historical-channel-rows"></tbody></table></div>
+      </section>
+
+      <section class="chart-panel" aria-label="Recorded parameter history">
+        <div class="panel-head"><div><span class="eyebrow">TIMELINE</span><h2>Recorded parameters</h2></div>
+          <div class="legend"><span><i class="speed"></i>Speed</span><span><i class="altitude"></i>Altitude</span><span><i class="pitch"></i>Pitch</span><span><i class="aoa"></i><span id="legend-fourth">AoA</span></span></div></div>
+        <div class="chart-wrap" id="chart-wrap"><canvas id="chart" aria-label="Speed, altitude, pitch and angle of attack over record index"></canvas><div id="chart-cursor" class="chart-cursor" hidden></div></div>
+        <p class="chart-note" id="chart-note">Horizontal position represents record order. Sensor-invalid samples create gaps in attitude traces.</p>
+        <div class="playback"><button id="play-button" type="button">Play</button><input id="scrubber" type="range" min="0" max="0" value="0" aria-label="Replay record"><select id="play-rate" aria-label="Replay speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><output id="position">0 / 0</output></div>
+      </section>
+
+      <div class="detail-grid"><section class="panel" aria-label="Selected record"><div class="panel-head"><div><span class="eyebrow">INSPECT</span><h2>Selected record</h2></div></div><dl id="record-detail" class="detail-list"></dl></section>
+      <section class="panel" aria-label="Provenance and prediction"><div class="panel-head"><div><span class="eyebrow">PROVENANCE</span><h2>What this data supports</h2></div></div><div id="provenance" class="provenance"></div><div id="prediction" class="prediction"></div></section></div>
+
+      <div class="detail-grid"><section class="panel"><div class="panel-head"><div><span class="eyebrow">EVENTS</span><h2>State and health timeline</h2></div><span id="event-count"></span></div><ol id="event-list" class="finding-list"></ol></section>
+      <section class="panel"><div class="panel-head"><div><span class="eyebrow">INTEGRITY</span><h2>Record findings</h2></div><span id="issue-count"></span></div><ol id="issue-list" class="finding-list"></ol></section></div>
+
+      <section class="export-panel"><div><b>Local analysis result</b><p>Exports include provenance and integrity findings. A physics comparison appears only for tagged synthetic rows with all required inputs.</p></div><div><button id="export-json" type="button">Export JSON</button><button id="export-events" type="button">Export events CSV</button></div></section>
+    </div>
+  </main>
+  <footer>ASRACS · offline inspection · no connection to an ESP32</footer>
+</body>
+</html>

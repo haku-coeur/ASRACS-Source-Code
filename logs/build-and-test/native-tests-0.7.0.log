@@ -1,0 +1,1 @@
+﻿firmware native tests: 11 suites passed (protocol, state, physics references, envelope, advisories, Euler kinematics, LED, standalone run, IMU noise, IMU confidence, RAM log)

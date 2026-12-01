@@ -1,0 +1,22 @@
+profile,component,net,gpio,physical_connection,expected_signal,software_responsibility,origin,verification
+B,U1,USB_UART,,USB-C CH340 to host,USB serial and board power,serial protocol and board HAL,ASRACS B-E1 plus adapted ASCS comms,schematic checked physical untested
+B,U2,SDA,21,ESP32 D21 to GY-521 SDA,3.3 V I2C,MPU6050 driver,ASRACS B-E1 compatible ASCS IMU,schematic checked physical untested
+B,U2,SCL,22,ESP32 D22 to GY-521 SCL,3.3 V I2C,MPU6050 driver,ASRACS B-E1 compatible ASCS IMU,schematic checked physical untested
+B,U2,VCC,,ESP32 3V3 to GY-521 VCC,nominal 3.3 V module input,sensor health,ASRACS B-E1,breakout regulator and die voltage untested
+B,U2,GND,,GY-521 GND to common GND,ground,sensor HAL,ASRACS B-E1,schematic checked physical untested
+B,U2,AD0,,unconnected in drawing,LOW expected for address 0x68,sensor identity diagnostic,ASRACS B-E1,address bias unverified
+B,U2,INT_XDA_XCL,,unconnected,no signal used,polling driver,ASRACS B-E1,schematic checked
+B,SW1B,KILL_SENSE,19,ESP32 D19 through second DPST pole to GND,LOW closed armed request HIGH open killed request,kill input debounce and state authority,ASRACS B-E1 plus new safety state handling,schematic checked contact operation untested
+B,SW1A,ACTUATOR_POWER,,J1 positive through first DPST pole to +5V_SW,switched 5 V actuator rail,independent hardware interruption,ASRACS B-E1,loaded interruption and discharge untested
+B,J2,SERVO_L,27,ESP32 D27 to left SG90 180 signal,50 Hz angle pulse (ramped) or no signal (limp),servoPulse under ServoDrive interlocks (0.8.0),ASRACS B-E1 adapted from MG90S360_MPU6050_Position sketch,schematic checked physical untested
+B,J3,SERVO_R,13,ESP32 D13 to right SG90 180 signal (mirrored),50 Hz angle pulse (ramped) or no signal (limp),servoPulse under ServoDrive interlocks (0.8.0),ASRACS B-E1 adapted from MG90S360_MPU6050_Position sketch,schematic checked physical untested
+B,U1,STATUS_LED,2,on-board LED claimed by drawing,board-dependent GPIO output,optional status indicator,ASRACS B-E1,LED presence and polarity unverified
+B,J1,+5V_IN,,5 V 2 A adapter and 5.5 x 2.1 mm DC jack,actuator supply,no voltage measurement hardware,ASRACS B-E1 and BOM,capacity polarity and transient behavior untested
+B,C1,+5V_SW,,1000 uF capacitor across switched rail and GND,stored actuator rail energy,no software interface,ASRACS B-E1 and BOM,polarity inrush and discharge untested
+B,U1,VIN,,explicitly unconnected in drawing,no adapter connection,no software interface,ASRACS B-E1,schematic checked
+A,M1,LIFT_L,32,ULN2003 inputs pins 1 and 2 outputs 16 and 15 to left R385,12 V pump PWM at most 80 percent in original proposal,archived hydraulic mapping,ASRACS A-E1,physical control excluded
+A,M2,LIFT_R,33,ULN2003 inputs pins 3 and 4 outputs 14 and 13 to right R385,12 V pump PWM at most 80 percent in original proposal,archived hydraulic mapping,ASRACS A-E1,physical control excluded
+A,M3,LOWER_L,25,ULN2003 input pin 5 output pin 12 to left mini pump,5 V on/off pump in original proposal,archived hydraulic mapping,ASRACS A-E1,physical control excluded
+A,M4,LOWER_R,26,ULN2003 input pin 6 output pin 11 to right mini pump,5 V on/off pump in original proposal,archived hydraulic mapping,ASRACS A-E1,physical control excluded
+A,U3,COM,,ULN2003 pin 9 to +12V_SW,shared inductive clamp rail,archived driver mapping,ASRACS A-E1,mixed rail clamping and current budget unverified
+A,U4,BUCK,,LM2596 from switched 12 V to 5 V,5 V adjusted before connecting loads,archived power mapping,ASRACS A-E1,physical measurements absent

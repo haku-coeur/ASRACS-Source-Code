@@ -1,0 +1,2 @@
+firmware native tests: 10 suites passed (protocol v6, switch and IMU calibration, arming and link, RAM log, IMU confidence, Euler kinematics, LED, standalone monitor, IMU noise, IMU retry back-off)
+servo drive tests: 6 suites passed (single-servo calibration, both and pair calibration, positioning and ramp, interlocks and faults, fail-safe calibration, no host no motion)

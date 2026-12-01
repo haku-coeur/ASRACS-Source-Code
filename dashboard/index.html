@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#e7edf0">
+  <title>ASRACS · Flight Monitor</title>
+  <link rel="stylesheet" href="/dashboard/css/app.css">
+  <link rel="stylesheet" href="/dashboard/css/asracs.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/dashboard/vendor/three/three.module.js",
+      "three/addons/": "/dashboard/vendor/three/addons/"
+    }
+  }
+  </script>
+  <script type="module" src="/dashboard/js/app.js"></script>
+</head>
+<body data-mode="demo" data-link="off" data-state="0" data-protection="true">
+  <canvas id="scene" aria-label="3D view of the plan-derived MQ-9 model. Drag to orbit; double-click to reset the view."></canvas>
+  <div id="scene-fallback" class="scene-fallback" hidden>3D view unavailable. Flight instruments remain available.</div>
+  <div id="scene-status" class="scene-status">PLAN MODEL PREVIEW · NO DEVICE TELEMETRY</div>
+  <div class="scene-provenance">SCENERY AND PROPELLER ANIMATION USE VIRTUAL INPUTS</div>
+  <div class="state-glow" aria-hidden="true"></div>
+
+  <header class="toolbar glass" id="toolbar" role="toolbar" aria-label="Controls">
+    <div class="brand">
+      <span class="brand-text">
+        <span class="brand-title">ASRACS</span>
+        <span class="brand-sub">MQ-9 model</span>
+      </span>
+    </div>
+    <div class="segmented mode-switch" role="radiogroup" aria-label="Mode">
+      <button type="button" role="radio" id="mode-demo" aria-checked="true">Demo</button>
+      <button type="button" role="radio" id="mode-connected" aria-checked="false">Connected</button>
+    </div>
+    <div class="tb-group link">
+      <span class="link-dot" aria-hidden="true"></span>
+      <span class="link-label" id="link-label">Starting demo…</span>
+      <button class="btn btn-primary" id="btn-connect" type="button" hidden>Connect ESP32</button>
+      <button class="btn" id="btn-disconnect" type="button" hidden>Disconnect</button>
+    </div>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button class="btn btn-arm" id="btn-arm" type="button" aria-pressed="false" disabled><span id="physical-switch">Demo park</span></button>
+    <div class="segmented" id="demo-law" role="radiogroup" aria-labelledby="prot-label"
+      title="Switches the flight engine's AoA-limiting control law (both modes). Envelope warnings always stay on; the rig's ±30° limit and interlocks are enforced on the ESP32.">
+      <span class="seg-label" id="prot-label">Protection</span>
+      <button type="button" role="radio" id="prot-on" aria-checked="true">On</button>
+      <button type="button" role="radio" id="prot-off" aria-checked="false">Off</button>
+    </div>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button class="btn" id="btn-toolbar-cal" type="button" disabled title="Calibration is for the ESP32 rig: switch to Connected.">Calibrate</button>
+    <button class="btn" id="btn-scenario" type="button" aria-haspopup="menu" aria-expanded="false" title="Run a scripted flight scenario"><svg class="btn-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span id="scenario-label">Scenario</span></button>
+    <button class="btn btn-record" id="btn-record" type="button" aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span id="record-label">Record</span></button>
+    <button class="btn btn-icon" id="btn-sound" type="button" aria-pressed="true" aria-label="Browser alert sounds">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" class="icon-fill"/><path class="sound-waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="sound-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+    <button class="btn btn-icon" id="btn-settings" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/></svg>
+    </button>
+  </header>
+  <div class="scene-spacer" aria-hidden="true"></div>
+
+
+  <div class="views glass" id="views" role="radiogroup" aria-label="Camera view">
+    <button type="button" role="radio" data-view="side" aria-checked="true">Side</button>
+    <button type="button" role="radio" data-view="quarter" aria-checked="false" aria-label="Three-quarter">¾</button>
+    <button type="button" role="radio" data-view="front" aria-checked="false">Front</button>
+    <button type="button" role="radio" data-view="chase" aria-checked="false">Chase</button>
+  </div>
+
+  <div class="left-controls" aria-label="Flight controls">
+  <section class="tape speed-tape glass" id="speed-tape">
+    <div class="tape-head">Airspeed <span>VIRTUAL · kt</span></div>
+    <div class="speed-gauge" aria-hidden="true">
+      <svg viewBox="0 0 220 110" preserveAspectRatio="xMidYMid meet">
+        <path class="speed-arc" d="M 20 100 A 90 90 0 0 1 200 100"/>
+        <path class="speed-arc-track" d="M 20 100 A 90 90 0 0 1 200 100"/>
+        <line class="speed-needle" x1="110" y1="100" x2="110" y2="25"/>
+        <circle class="speed-pivot" cx="110" cy="100" r="5"/>
+      </svg>
+      <span class="speed-gauge-min">0</span><span class="speed-gauge-max">300</span>
+    </div>
+    <canvas class="tape-canvas" aria-hidden="true"></canvas>
+    <div class="tape-gesture" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="Set virtual speed in knots" aria-valuemin="0" aria-valuemax="300" aria-describedby="speed-hint"></div>
+    <button class="tape-readout" type="button" aria-label="Type an exact virtual speed">—</button>
+    <input class="tape-input" type="number" min="0" max="300" step="1" inputmode="numeric" aria-label="Virtual speed in knots" aria-describedby="speed-error" hidden>
+    <div class="tape-source" id="speed-live">LIVE — kt</div>
+    <div class="tape-draft" id="speed-draft" hidden>DRAFT — kt</div>
+    <p class="tape-error" id="speed-error" role="alert" hidden></p>
+    <span class="sr-only" id="speed-hint">Drag horizontally to set virtual speed, or use left and right arrow keys and press Enter to type an exact value. Hold Shift for 10-knot steps.</span>
+  </section>
+
+  <section class="tape throttle-tape glass" id="throttle-tape" aria-label="Virtual throttle">
+    <div class="tape-head">Throttle <span>%</span></div>
+    <canvas class="tape-canvas" aria-hidden="true"></canvas>
+    <div class="tape-gesture" role="slider" tabindex="0" aria-label="Set virtual throttle percent" aria-valuemin="0" aria-valuemax="100" aria-describedby="throttle-hint"></div>
+    <button class="tape-readout" type="button" aria-label="Type an exact virtual throttle percent">—</button>
+    <input class="tape-input" type="number" min="0" max="100" step="1" inputmode="numeric" aria-label="Virtual throttle percent" aria-describedby="throttle-error" hidden>
+    <div class="tape-source" id="throttle-live">LIVE —%</div>
+    <div class="tape-draft" id="throttle-draft" hidden>REQUESTED —%</div>
+    <p class="tape-error" id="throttle-error" role="alert" hidden></p>
+    <span class="sr-only" id="throttle-hint">Drag the throttle tape or use arrow keys. Press Enter to type an exact percent. Hold Shift for ten percent steps.</span>
+  </section>
+
+  <section class="sidestick glass" id="sidestick" aria-label="Attitude stick" hidden>
+    <span class="stick-dir stick-dir-up" aria-hidden="true">Nose down</span>
+    <span class="stick-dir stick-dir-left" aria-hidden="true">L</span>
+    <div class="stick-pad" tabindex="0" role="application" aria-describedby="stick-readout"
+      aria-label="Attitude stick. Drag the dot or hold the arrow keys: down for nose up, up for nose down, left and right to bank. It springs back to centre when you let go. In Connected mode the rig servos follow the resulting pitch.">
+      <span class="stick-gate" aria-hidden="true"></span>
+      <span class="stick-knob" aria-hidden="true"></span>
+    </div>
+    <span class="stick-dir stick-dir-right" aria-hidden="true">R</span>
+    <span class="stick-dir stick-dir-down" aria-hidden="true">Nose up</span>
+    <p class="stick-readout" id="stick-readout" aria-live="off">Centred</p>
+  </section>
+  </div>
+
+  <section class="alt-panel glass" id="alt-panel" aria-label="Altitude and vertical speed">
+    <div class="tape alt-tape" id="alt-tape">
+      <div class="tape-head">Altitude <span>VIRTUAL ft</span></div>
+      <canvas class="tape-canvas" aria-hidden="true"></canvas>
+      <div class="tape-gesture" role="slider" tabindex="0" aria-label="Set virtual target altitude in feet" aria-valuemin="0" aria-valuemax="10000" aria-describedby="alt-hint"></div>
+      <button class="tape-readout" type="button" aria-label="Type an exact virtual target altitude">—</button>
+      <input class="tape-input" type="number" min="0" max="10000" step="1" inputmode="numeric" aria-label="Virtual target altitude in feet" aria-describedby="alt-error" hidden>
+      <div class="tape-source" id="alt-live">LIVE — ft</div>
+      <div class="tape-draft" id="alt-draft" hidden>DRAFT — ft</div>
+      <p class="tape-error" id="alt-error" role="alert" hidden></p>
+      <span class="sr-only" id="alt-hint">The tape follows live virtual altitude. Drag to change the target, or use arrow keys and press Enter to type an exact value. Hold Shift for 1,000-foot steps.</span>
+    </div>
+    <div class="vsi-wrap">
+      <div class="tape-head">V/S</div>
+      <canvas class="vsi" id="vsi" role="img" aria-label="Vertical speed indicator"></canvas>
+      <div class="vsi-value" id="vsi-value" aria-live="off">0</div>
+      <div class="vsi-unit">ft/min</div>
+    </div>
+  </section>
+
+  <aside class="sidebar glass glass-heavy" id="sidebar" aria-label="Flight state">
+    <div class="system-mode" id="system-mode" data-mode="disconnected" role="status" aria-live="polite">
+      <span class="system-mode-label">System</span><strong id="system-mode-text">Disconnected</strong>
+      <span class="system-mode-source" id="system-mode-source">No source</span>
+    </div>
+    <div class="state-pill" id="state-pill" data-state="0"><span class="state-dot" aria-hidden="true"></span><span id="state-text">Waiting</span></div>
+    <p class="state-detail" id="state-detail">Starting the simulated device…</p>
+    <figure class="aoa">
+      <svg id="aoa-gauge" class="aoa-gauge" viewBox="0 0 220 124" role="img" aria-label="Derived angle of attack gauge. Needle is pitch minus virtual flight path; triangle is virtual pitch demand minus virtual flight path. Amber 12 and red 15 degree bands are educational thresholds."></svg>
+      <figcaption>
+        <div class="aoa-readout"><span class="aoa-value" id="aoa-value">—</span><span class="aoa-unit">°</span></div>
+        <div class="aoa-label">Angle of attack</div>
+        <div class="aoa-sub" id="aoa-sub">target –° · virtual</div>
+      </figcaption>
+    </figure>
+    <section class="envelope" id="envelope" data-evaluated="false" aria-labelledby="envelope-title">
+      <div class="envelope-head"><h2 id="envelope-title">Flight envelope</h2><span id="envelope-basis">Not evaluated</span></div>
+      <ul class="envelope-flags" id="envelope-flags" aria-describedby="envelope-basis">
+        <li data-bit="2" data-level="critical">STALL</li>
+        <li data-bit="8" data-level="critical">OVERSPEED</li>
+        <li data-bit="16" data-level="critical">LOAD +</li>
+        <li data-bit="32" data-level="critical">LOAD −</li>
+        <li data-bit="1" data-level="caution">HIGH AOA</li>
+        <li data-bit="4" data-level="caution">LOW SPEED</li>
+        <li data-bit="64" data-level="caution">PITCH</li>
+        <li data-bit="128" data-level="caution">BANK</li>
+      </ul>
+      <p class="envelope-summary" id="envelope-summary">Envelope monitoring runs while the system is ACTIVE.</p>
+    </section>
+    <dl class="readouts" id="classic-readouts">
+      <div><dt id="ro-pitch-label">Pitch</dt><dd id="ro-pitch">–</dd></div>
+      <div><dt id="ro-bank-label">Bank</dt><dd id="ro-bank">–</dd></div>
+      <div><dt id="ro-pitch-rate-label">Pitch rate</dt><dd id="ro-pitch-rate">–</dd></div>
+      <div><dt id="ro-roll-rate-label">Roll rate</dt><dd id="ro-roll-rate">–</dd></div>
+      <div><dt>Recovery</dt><dd id="ro-recovery">–</dd></div>
+      <div><dt>Heading</dt><dd id="ro-heading">Unavailable</dd></div>
+    </dl>
+    <dl class="readouts physics-readouts" id="physics-readouts">
+      <div><dt>Flight path · model</dt><dd id="phys-path">–</dd></div>
+      <div><dt>AoA · model</dt><dd id="phys-model-aoa">–</dd></div>
+      <div><dt>Load factor · model</dt><dd id="phys-load">–</dd></div>
+      <div><dt>Stall speed · bank · model</dt><dd id="phys-stall-speed">–</dd></div>
+      <div><dt>Air density · model</dt><dd id="phys-density">–</dd></div>
+      <div><dt>Specific energy · model</dt><dd id="phys-energy">–</dd></div>
+      <div><dt>Net power / mass · model</dt><dd id="phys-net-power">–</dd></div>
+    </dl>
+    <p class="model-confidence" id="model-confidence">Awaiting model status</p>
+    <section class="attitude-box" aria-label="IMU artificial horizon"><div class="attitude-title">Attitude <span id="attitude-source">IMU</span></div><div class="attitude-window"><div class="attitude-motion" id="attitude-motion"><span class="attitude-sky"></span><span class="attitude-ground"></span><span class="attitude-horizon"></span></div><span class="attitude-wings" aria-hidden="true"></span><span class="attitude-invalid" id="attitude-invalid">IMU UNAVAILABLE</span></div></section>
+    <p class="rig-status" id="rig-status">Awaiting telemetry</p>
+  </aside>
+
+  <section class="sheet glass" id="sheet" aria-label="Trend and events">
+    <button class="sheet-handle" id="sheet-handle" type="button" aria-expanded="false" aria-controls="sheet-body">
+      <span class="grabber" aria-hidden="true"></span>
+      <span class="sheet-title">Trend</span>
+      <span class="sheet-hint">Last 20 s · drag up or press to open</span>
+    </button>
+    <div class="sheet-body" id="sheet-body">
+      <div class="trend">
+        <div class="legend" id="legend"></div>
+        <div class="trend-plot">
+          <canvas id="trend" aria-label="Derived angle of attack, IMU pitch and bank, and virtual altitude over the last 20 seconds"></canvas>
+          <div class="tooltip glass" id="tooltip" hidden></div>
+        </div>
+      </div>
+      <div class="events">
+        <h2>Events</h2>
+        <ol class="event-log" id="event-log"></ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="popover glass" id="scenario-menu" role="menu" aria-label="Flight scenarios" hidden>
+    <p class="popover-note">Runs a scripted trial from the same start every time and saves it as a CSV for Flight Analysis. Protection stays as set in the toolbar: run each On and Off to compare. Connected: the rig must be Active, and the model acts the flight out. The stick, the tapes or Escape stop it.</p>
+    <p class="popover-note scenario-blocked" id="scenario-blocked" hidden></p>
+    <div class="menu-list" id="scenario-list"></div>
+  </div>
+
+  <div class="popover glass settings" id="settings" role="dialog" aria-label="Settings" hidden>
+    <button class="btn settings-close" id="btn-settings-close" type="button">Close settings</button>
+    <section id="physics-only">
+      <h2>Starting state</h2>
+      <p class="hint">Generic browser force model, the same engine in Demo and Connected. The MQ-9 shape is visual only. Speed and altitude edits set a new starting state; pitch, bank and throttle then change the motion. Connected: the rig moves to the new pitch at the servo speed.</p>
+      <form id="physics-form" novalidate>
+        <label class="virtual-field">Initial speed <span>kt</span><input name="speed" type="number" min="0" max="300" step="1" value="90"></label>
+        <label class="virtual-field">Initial altitude <span>ft</span><input name="altitude" type="number" min="0" max="10000" step="1" value="1000"></label>
+        <label class="virtual-field">Target pitch <span>deg</span><input name="targetPitch" type="number" min="-10" max="25" step="any" value="3.909"></label>
+        <p id="physics-error" class="virtual-error" role="alert" hidden></p>
+        <div class="virtual-actions"><button class="btn btn-primary" id="btn-physics-set" type="submit">Set starting state</button><button class="btn" id="btn-physics-trim" type="button">Trim steady flight</button></div>
+      </form>
+    </section>
+    <section id="rig-settings" hidden>
+      <h2>Rig · ESP32</h2>
+      <p class="hint" id="rig-summary">Waiting for the rig.</p>
+      <h3>IMU</h3>
+      <div class="row">
+        <button class="btn" id="btn-calibrate" type="button">Calibrate IMU</button>
+        <button class="btn" id="btn-refresh" type="button">Refresh rig state</button>
+      </div>
+      <p class="hint">Open the physical switch (servos unpowered) and hold the model still at level.</p>
+      <h3>Servos · SG90 180°</h3>
+      <dl class="readouts servo-cal" id="servo-cal" aria-label="Servo calibration">
+        <div><dt>Status</dt><dd id="servo-cal-status">Unknown</dd></div>
+        <div><dt>Nose-up direction</dt><dd id="servo-cal-sign">—</dd></div>
+        <div><dt>Left level pulse</dt><dd id="servo-cal-left">—</dd></div>
+        <div><dt>Right level pulse</dt><dd id="servo-cal-right">—</dd></div>
+        <div><dt>Pulse per degree</dt><dd id="servo-cal-gain">—</dd></div>
+        <div><dt>Ramp speed</dt><dd id="servo-cal-rates">—</dd></div>
+      </dl>
+      <p class="hint servo-progress" id="servo-cal-progress" role="status" aria-live="polite"></p>
+      <label class="virtual-field servo-mode">Calibration
+        <select id="servo-cal-mode" aria-describedby="servo-cal-mode-hint">
+          <option value="0" selected>Both servos (horns on)</option>
+          <option value="1">Left servo only</option>
+          <option value="2">Right servo only</option>
+          <option value="3">Pair check (after left and right)</option>
+        </select>
+      </label>
+      <p class="hint" id="servo-cal-mode-hint"></p>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-servo-cal" type="button">Calibrate both</button>
+        <button class="btn" id="btn-servo-stop" type="button">Stop servos</button>
+      </div>
+      <form id="servo-speed-form" class="servo-speed" novalidate>
+        <label class="virtual-field">Ramp speed <span>°/s · 1–60</span><input name="speed" type="number" min="1" max="60" step="1" value="15"></label>
+        <button class="btn" type="submit" id="btn-servo-speed">Set speed</button>
+        <p id="servo-speed-error" class="virtual-error" role="alert" hidden></p>
+      </form>
+      <p class="hint">Servo calibration needs the switch closed and armed (open at least once since power-up), a calibrated IMU, and the model within ±18° of level. The <b>first</b> calibration of a servo needs the model within ±3° of level (set it by hand with the switch open): until a servo is measured its direction is unknown, so the rig can only attach it at its level pulse. It moves the model about 6° up and down and returns it, measuring each servo's level pulse, microseconds per degree and direction. Keep hands clear. For the best result calibrate left only, then right only (other horn off each time), refit both horns, then run the pair check. Ramp speed sets how fast the servos turn: the SG90 itself always moves at full speed, so the rig steps its commanded angle at this rate. Escape or Stop servos holds the rig still and pauses the flight until you press Resume servos; the physical switch always cuts servo power.</p>
+    </section>
+    <section>
+      <h2>Alerts</h2>
+      <label class="switch-row"><span>Spoken alerts</span><input type="checkbox" role="switch" id="set-voice" checked></label>
+    </section>
+    <section>
+      <h2>Recording</h2>
+      <div class="row"><button class="btn" id="btn-export" type="button" disabled>Export CSV</button><span id="record-count">0 rows</span></div>
+      <div class="row"><button class="btn" id="btn-device-log" type="button">Retrieve onboard log</button><button class="btn" id="btn-device-log-export" type="button" disabled>Export onboard CSV</button></div>
+      <p class="hint" id="device-log-status">Connected ESP32 only · volatile RAM log · read-only retrieval.</p>
+      <p class="hint">Recording units: attitude °, virtual speed kt, virtual altitude ft, vertical speed ft/min; Connected rows add the rig's measured pitch, servo target and pulses. Onboard log: acceleration g, gyro °/s, pitch and target °, pulse µs (0 = no signal). Reset clears onboard RAM.</p>
+      <a class="btn" href="/dashboard/analysis.html">Open Flight Analysis</a>
+    </section>
+    <section id="sim-only" hidden>
+      <h2>Demo rig</h2>
+      <div class="row"><label><input type="checkbox" id="fault-sensor"> IMU fault</label><label><input type="checkbox" id="fault-telemetry"> Pause telemetry</label></div>
+      <button class="btn" id="btn-gust" type="button">Nudge the nose up</button>
+      <button class="btn" id="btn-demo-reset" type="button">Restart demo device</button>
+      <p class="hint">The demo switch and attitude input affect simulation only.</p>
+    </section>
+    <details>
+      <summary>Advanced · system health</summary>
+      <div class="system-health" aria-label="System health"><div><span>Switch</span><strong id="health-switch">Unknown</strong></div><div><span>IMU</span><strong id="health-sensor">Unknown</strong></div><div><span>Calibration</span><strong id="health-calibration">Unknown</strong></div><div><span>Host link</span><strong id="health-link">No frames</strong></div></div>
+      <p class="unavailable-data">Heading · GPS · slip · voltage unavailable. Connected: pitch is measured by the rig's MPU6050; bank, speed, altitude and flight path are virtual.</p>
+      <p class="hint" id="protocol-status">Engine · waiting for identity</p>
+      <p class="hint" id="model-status">Flight engine status unavailable.</p>
+      <h3>Illustrative forces</h3>
+      <dl class="readouts physics-forces" id="physics-forces">
+        <div><dt>Lift</dt><dd id="phys-lift">–</dd></div>
+        <div><dt>Drag</dt><dd id="phys-drag">–</dd></div>
+        <div><dt>Thrust</dt><dd id="phys-thrust">–</dd></div>
+      </dl>
+    </details>
+  </div>
+
+  <div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="sr-only" id="live" aria-live="assertive"></div>
+</body>
+</html>
