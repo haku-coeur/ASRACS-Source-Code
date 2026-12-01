@@ -1,0 +1,7 @@
+# Keep LF line endings on every checkout, including Windows with core.autocrlf.
+# The tests compare exact bytes (single-sketch digests, Three.js and MQ-9 source hashes).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.pdf binary
