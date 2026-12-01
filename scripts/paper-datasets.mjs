@@ -22,9 +22,12 @@ import { ScenarioRunner, SCENARIOS } from '../dashboard/js/scenarios.js';
 const out = resolve(process.argv[2] ?? 'paper-datasets');
 mkdirSync(out, { recursive: true });
 const round = (v, n = 3) => (v === null || v === undefined || !Number.isFinite(v) ? '' : Number(v.toFixed(n)));
-function writeCsv(name, rows) {
+// digits = null writes full precision. Table 5's "time to 90 %" can hinge on the last
+// bits: at 10 deg/s the rig is at 8.999999999999998 deg at 0.95 s, so 9.0 is reached at 0.96 s.
+function writeCsv(name, rows, digits = 4) {
   const cols = Object.keys(rows[0]);
-  writeFileSync(join(out, name), [cols.join(','), ...rows.map(r => cols.map(c => round(r[c], 4)).join(','))].join('\r\n') + '\r\n');
+  const cell = v => (digits === null ? (Number.isFinite(v) ? String(v) : '') : round(v, digits));
+  writeFileSync(join(out, name), [cols.join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))].join('\r\n') + '\r\n');
   return name;
 }
 
@@ -126,15 +129,16 @@ for (const speed of [10, 15, 40]) {
   const rows = []; const sent = time; let firstMove = null, t90 = null;
   const level = sim.pitch;
   target = 10;                                                                  // the step, at t = 0
+  rows.push({ t: 0, target: 10, rigPitch: sim.pitch, dashboardPitch: link.telemetry ? link.telemetry.pitch : NaN });
   for (let t = 0; t <= 3000; t += 10) {
     run(10);
     const d = link.telemetry;
     if (firstMove === null && sim.pitch - level > 0.01) firstMove = time - sent;
     if (firstDashboard === null && d && d.pitch - level > 0.01) firstDashboard = time - sent;
     if (t90 === null && sim.pitch - level >= 9) t90 = (time - sent) / 1000;
-    if (t % 50 === 0) rows.push({ t: (time - sent) / 1000, target: 10, rigPitch: sim.pitch, dashboardPitch: d ? d.pitch : NaN });
+    rows.push({ t: (time - sent) / 1000, target: 10, rigPitch: sim.pitch, dashboardPitch: d ? d.pitch : NaN });   // every 10 ms
   }
-  writeCsv(`test3_step0to10_ramp${speed}.csv`, rows);
+  writeCsv(`test3_step0to10_ramp${speed}.csv`, rows, null);
   summary.test3_table5.push({ rampSpeed: speed, targetSentMs: sentAt === null ? null : sentAt - sent, firstServoMovementMs: firstMove, firstDashboardChangeMs: firstDashboard,
     timeTo90s: round(t90, 2), theoreticalS: round(9 / speed + 0.06, 2) });
 }

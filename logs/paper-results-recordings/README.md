@@ -4,6 +4,7 @@ These are the time histories behind the results chapter of `GROUP1-FINAL_PROJECT
 
 ```
 node scripts/paper-datasets.mjs logs/paper-results-recordings
+python scripts/build-paper-workbook.py
 ```
 
 ## What this data is
@@ -17,10 +18,25 @@ The original CSV files from the paper's runs are not on this PC. No ESP32 record
 | File | Test in the paper | Contents |
 | --- | --- | --- |
 | `test1-2_stick+6_ramp10.csv`, `_ramp15`, `_ramp40` | Tests 1 and 2: Table 3, Figure 2, Table 4 | +6° stick input from trim (90 kt, 1,000 ft), 1 s before to 10 s after, every 10 ms. Columns: actual (stand-in) pitch, commanded pitch, dashboard pitch, actual γ and AoA, virtual pitch, γ and AoA, speed, altitude. One file per ramp speed. |
-| `test3_step0to10_ramp10.csv`, `_ramp15`, `_ramp40` | Test 3: Table 5 | 0° to 10° target step to the stand-in. Rig pitch and dashboard pitch every 50 ms. |
+| `test3_step0to10_ramp10.csv`, `_ramp15`, `_ramp40` | Test 3: Table 5 | 0° to 10° target step to the stand-in, every 10 ms from the step (t = 0). Rig pitch and dashboard pitch at full precision: at 10 °/s the rig is at 8.999999999999984° at 0.95 s, so 90 % of the step is reached at 0.96 s, as the paper reports. |
 | `test4_<scenario>_prot-<on/off>.csv` | Test 4: Table 6 | Deceleration, pull-up and turn, each with protection on and off. Pitch, roll, γ, AoA, speed, altitude, envelope flags and advisory state every 0.1 s. |
 | `test5_pull-up_recovery.csv` | Test 5: Figure 3 | Pull-up with protection off until 1 s after the stall, then on. Every 10 ms. |
 | `summary.json` | All | The measures the paper reports, computed from these runs. |
+
+## Excel workbook: `ASRACS_Paper_Results.xlsx`
+
+The formulas that turn these logs into the paper's numbers. Each CSV is a sheet, and each result has its own sheet built with Excel formulas over those sheets (2,325 formulas, no errors in Excel):
+
+| Sheet | Paper | How each value is calculated |
+| --- | --- | --- |
+| `Table 3` | Table 3 | `INDEX`/`MATCH` reads the log at each time, rounded to 0.01°. AoA = θ − γ from the rounded values; difference = AoA − the engine's virtual AoA. |
+| `Table 4` | Table 4 | Per signal, with the paper's definitions as editable settings (0.1° dead-time threshold, ±0.15° settling band, final value at 5 s): `MINIFS` finds the first time over a threshold (dead time, 10 % and 90 %); settling is the last time outside the band (`MAXIFS`) plus one sample; overshoot = `MAXIFS` − final. Shown for 15, 10 and 40 °/s. |
+| `Table 5` | Table 5 | `MINIFS` finds the first sample above the level at t = 0 (servo, dashboard) and the first at 9° (time to 90 %); theoretical = 9° ÷ speed + 0.06 s. |
+| `Table 6` | Table 6 | `MAX`/`MIN` for peak AoA and minimum speed; `MINIFS` for the first caution (helper column `caution` = `MOD(envelope,16)>0` on each scenario sheet), first AoA ≥ 12° and first AoA ≥ 15°; lead time = stall − caution. |
+| `Figure 3` | Figure 3 text | `MINIFS`/`MAXIFS` over the recovery log: stall, protection on, recovery entered (state 2), AoA below 15° and 8°, conditions met (state 3), peak and lowest pitch; plus the chart. |
+| `Figure 2` | Figure 2 | Chart of actual, commanded and virtual pitch from `Stick ramp15`. |
+
+Every result sits beside the paper's printed value (blue) and a Match column. Blue cells are typed in; yellow cells are settings you can change; black cells are formulas. Needs Excel 2019 or Microsoft 365 (`MINIFS`, `MAXIFS`).
 
 ## Comparison with the paper
 

@@ -17,7 +17,7 @@ A clean copy of the ASRACS code and its data logs, taken from `Downloads\ASRACS`
 | `plan/source/` | Only the three Python sources the MQ-9 mesh is generated from |
 | `docs/` | Architecture, protocol, safety, testing, troubleshooting, bench sheet |
 | `hardware/pin-mappings/pins.csv` | Pin map |
-| `logs/paper-results-recordings/` | **The datasets behind the final paper's results** (Tables 3–6, Figures 2–3), regenerated with `scripts/paper-datasets.mjs` from the flight engine and the rig stand-in, as the paper describes. They are simulation data, not ESP32 recordings. Its `README.md` compares every value with the paper. |
+| `logs/paper-results-recordings/` | **The datasets behind the final paper's results** (Tables 3–6, Figures 2–3), regenerated with `scripts/paper-datasets.mjs` from the flight engine and the rig stand-in, as the paper describes. They are simulation data, not ESP32 recordings. Its `README.md` compares every value with the paper, and `ASRACS_Paper_Results.xlsx` rebuilds each table from the logs with Excel formulas. |
 | `logs/recordings/` | Dashboard flight recordings (CSV), Demo mode, 11 November |
 | `logs/build-and-test/` | Build and test logs for each release |
 | `builds/validation/` | Validation data logs (CSV) used by the tests and Flight Analysis checks |
