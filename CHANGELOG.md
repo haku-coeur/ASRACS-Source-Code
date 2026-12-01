@@ -1,5 +1,9 @@
 # Changelog
 
+## Firmware · pitch trip at 40° — 1 December 2026
+
+The pitch-limit trip (fault LIMIT) moves from 32° to **40°** (`PITCH_TRIP_DEG`). The model bounced past 32° while the flight held it at the ±30° command limit, and the rig cut the servos. Targets stay clamped to ±30°, so the 10° margin covers bounce and overshoot. The dashboard's fault text, the rig simulator, the docs and bench step 18.3 say 40°. A new native check confirms 35° no longer trips; 40.5° still does. Note that the end stops sit near ±35°: a model held against them stays inside the trip, so the tracking check (STALL, more than 6° off for 1.5 s) and the switch remain the protection there. Reflash required; calibrations are kept.
+
 ## Paper datasets — 1 December 2026
 
 `scripts/paper-datasets.mjs` regenerates the time histories behind the final paper's results (Tables 3–6, Figures 2–3) from the flight engine and the rig stand-in, which is where the paper says its data came from. Tables 3–6 are reproduced: every value, or within 0.01 of it. In the Figure 3 text, everything is reproduced except the time for AoA to fall below 15° (0.42 s against the paper's 0.89 s); the conditions-met time is 3.42 s against 3.44 s. The output is simulation data, not ESP32 data; see `logs/paper-results-recordings/README.md`.

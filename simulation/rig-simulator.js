@@ -94,7 +94,7 @@ export class RigSimulator {
     } else if (!this.active || !this.armed) {
       if (this.drive === 4) { this.drive = 5; this.fault = 6; this.calStep = 0; }
       else if (this.drive !== 5) this.drive = 0;
-    } else if (Math.abs(this.pitch) > 32) {
+    } else if (Math.abs(this.pitch) > 40) {   // firmware PITCH_TRIP_DEG
       this.drive = 5; this.fault = 7; this.calStep = 0;
     } else if (this.drive === 5) {
       // latched

@@ -72,7 +72,7 @@ Detection columns name the mechanism and how it was verified: **N** = native C++
 | Servo calibration | Horn left off after a one-servo run | One servo drives the model alone, at half the torque | STALL on a heavy model; otherwise unnoticed | The dashboard says to refit both horns after the second run; pair speed (both horns on) checks it | — | Bench B15 |
 | Servo calibration | Wrong axis or direction | — | AXIS | Fault, nothing saved | N | — |
 | Servo calibration | Switch opened or IMU lost mid-run | — | INTERRUPTED | Nothing saved | N | — |
-| Drive | Pitch beyond 32° | — | LIMIT | Latched until X with \|pitch\| ≤ 30°, or the switch opens | N | End stops |
+| Drive | Pitch beyond 40° (32° before 1 Dec 2026) | — | LIMIT | Latched until X with \|pitch\| ≤ 30°, or the switch opens | N | End stops |
 | Drive | Target older than 500 ms | Dashboard gone | READY, signals off | — | N, J | — |
 | NVS | Corrupt servo or IMU calibration | Not loaded | Version + CRC32 + plausibility | OFF until recalibrated | N | — |
 | Firmware | Hang | Task watchdog resets after 3 s; pins LOW from `setup()` | WDT, flag 2048 | Re-arm needed if the switch was closed through the reset | Compiled only | Bench-verify |

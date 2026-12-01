@@ -353,7 +353,7 @@
     <tr><th>#</th><th>Action</th><th>Expected</th><th>Recorded</th><th>P / F</th></tr>
     <tr><td class="id">18.1</td><td>Place the obstacle block at about +12°; command about +20°.</td><td class="exp">STALL within about 5 s (trim saturates, then 1.5 s without motion); pulses off; LED off</td><td class="rec">s:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
     <tr><td class="id">18.2</td><td>Remove the block; press Stop servos, then Resume servos.</td><td class="exp">Fault cleared; the model follows again</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
-    <tr><td class="id">18.3</td><td>Close the dashboard (no targets), switch closed. Tilt the model by hand past 32° toward the end stop.</td><td class="exp">Fault LIMIT; LED off; no pulses</td><td class="rec">trip at °:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
+    <tr><td class="id">18.3</td><td>Close the dashboard (no targets), switch closed. Tilt the model by hand past 40° (only if the end stops allow it; they are near ±35°).</td><td class="exp">Fault LIMIT; LED off; no pulses. At 35° (inside the trip): no fault</td><td class="rec">trip at °:</td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
     <tr><td class="id">18.4</td><td>Reconnect. Still beyond 30°, press Stop servos. Then bring the model below 30° and press it again.</td><td class="exp">First press: LIMIT stays. Second press: fault clears (opening SW1 also clears it)</td><td class="rec"></td><td class="pf"><span class="box"></span>P <span class="box"></span>F</td></tr>
   </table>
 </section>

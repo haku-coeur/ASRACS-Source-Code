@@ -23,7 +23,9 @@ namespace drive {
 constexpr float DEFAULT_SPEED_DPS=15;        // ramp speed at boot
 constexpr float SPEED_SETTING_MIN=1, SPEED_SETTING_MAX=60;
 constexpr float PITCH_LIMIT_DEG=30;          // plan B: "Pitch limit, set in firmware: +/-30"
-constexpr float PITCH_TRIP_DEG=32;           // beyond this all outputs stop and latch (stops at +/-35)
+// Beyond this all outputs stop and latch. 40 deg (was 32): the model bounced past 32 deg at the
+// +/-30 deg command limit and tripped (1 Dec 2026). Targets stay clamped to +/-30 deg.
+constexpr float PITCH_TRIP_DEG=40;
 constexpr uint32_t COMMAND_TIMEOUT_MS=500;   // signals off if the dashboard target goes stale
 // Tracking check: once the ramp has arrived and settled, the measured pitch
 // must stay within this of the commanded angle.
@@ -75,7 +77,7 @@ enum DriveFault : uint8_t {
   FAULT_AXIS=4,         // calibration: implausible response, or the two servos disagree
   FAULT_NO_STOP=5,      // calibration: level pulse outside 1000..2000 us (horn mounted off-centre)
   FAULT_INTERRUPTED=6,  // switch, IMU or stop during calibration, or model not still
-  FAULT_LIMIT=7,        // pitch beyond +/-32 deg
+  FAULT_LIMIT=7,        // pitch beyond +/-40 deg (PITCH_TRIP_DEG)
   FAULT_TIMEOUT=8,      // calibration took longer than 60 s
   FAULT_IMU=9           // five MPU6050 reads failed in a row; cleared by opening the switch
 };

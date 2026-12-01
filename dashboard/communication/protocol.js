@@ -176,7 +176,7 @@ export const DRIVE_FAULTS = Object.freeze([
   'servos disagree or implausible response: check both horns are on their splines and the IMU is on the pitch axis',
   'level pulse outside 1000–2000 µs: refit the horn one spline tooth closer to level',
   'interrupted: switch, IMU or stop during calibration, or the model was moving',
-  'pitch limit trip: model beyond ±32°',
+  'pitch limit trip: model beyond ±40°',
   'calibration timeout',
   'IMU fault: five MPU6050 reads failed in a row (I2C bus reset); open the switch to clear',
 ]);

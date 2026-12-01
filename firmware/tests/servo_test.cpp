@@ -291,8 +291,12 @@ void testInterlocksAndFaults() {
   d.stop(); d.tick(bad); ms+=10; assert(d.fault()==FAULT_IMU);
   DriveInputs open=rig.inputs(ms); open.enabled=false; d.tick(open); ms+=10;
   assert(d.state()==DRIVE_OFF && d.fault()==FAULT_NONE);
-  // Trip at 32 degrees; stop() cannot clear it until back in range.
-  rig.pitch=32.5f;
+  // No trip inside the 40 degree margin (a bounce past the 30 degree command limit).
+  rig.pitch=35; rig.horn[0]=rig.horn[1]=35;
+  d.tick(rig.inputs(ms)); ms+=10;
+  assert(d.fault()!=FAULT_LIMIT);
+  // Trip beyond 40 degrees; stop() cannot clear it until back in range.
+  rig.pitch=40.5f;
   d.tick(rig.inputs(ms)); ms+=10;
   assert(d.fault()==FAULT_LIMIT && !d.outputs().left);
   d.stop(); assert(d.fault()==FAULT_LIMIT);

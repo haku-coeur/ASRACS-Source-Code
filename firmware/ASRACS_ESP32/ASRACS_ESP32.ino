@@ -5,7 +5,7 @@
 // MG90S 360 pitch servos on GPIO27/GPIO13, pulsed only by servoPulse() under the drive interlocks.
 // Source SHA-256:
 // protocol.h: 2aa8e3469a009f995fb70d43bc3c7110ff1947072ebf766d2bf5c958064fd989
-// servo_drive.h: 036f0d2ba344d4174a3207d88df89a4f210962dc8abe06b096eda8b50c704282
+// servo_drive.h: ab36d9f60704090049383d846563cb41d759a5f4fe02da43fe31e3fde8c5d30c
 // core.h: 8e0feb392cc64a80ac7783e910654b7c528e381cd7508c8bb9da7f750b1d0982
 // flight_log.h: 1f16bbbdc894b657892c9b6bacc4f222ee49a1fbaba4666a673d279f4e3c821e
 // config.h: 6348290ba0d14616cdbfb162de858a256e07099ae623e5087fea9498c342cd51
@@ -92,7 +92,9 @@ namespace drive {
 constexpr float DEFAULT_SPEED_DPS=15;        // ramp speed at boot
 constexpr float SPEED_SETTING_MIN=1, SPEED_SETTING_MAX=60;
 constexpr float PITCH_LIMIT_DEG=30;          // plan B: "Pitch limit, set in firmware: +/-30"
-constexpr float PITCH_TRIP_DEG=32;           // beyond this all outputs stop and latch (stops at +/-35)
+// Beyond this all outputs stop and latch. 40 deg (was 32): the model bounced past 32 deg at the
+// +/-30 deg command limit and tripped (1 Dec 2026). Targets stay clamped to +/-30 deg.
+constexpr float PITCH_TRIP_DEG=40;
 constexpr uint32_t COMMAND_TIMEOUT_MS=500;   // signals off if the dashboard target goes stale
 // Tracking check: once the ramp has arrived and settled, the measured pitch
 // must stay within this of the commanded angle.
@@ -144,7 +146,7 @@ enum DriveFault : uint8_t {
   FAULT_AXIS=4,         // calibration: implausible response, or the two servos disagree
   FAULT_NO_STOP=5,      // calibration: level pulse outside 1000..2000 us (horn mounted off-centre)
   FAULT_INTERRUPTED=6,  // switch, IMU or stop during calibration, or model not still
-  FAULT_LIMIT=7,        // pitch beyond +/-32 deg
+  FAULT_LIMIT=7,        // pitch beyond +/-40 deg (PITCH_TRIP_DEG)
   FAULT_TIMEOUT=8,      // calibration took longer than 60 s
   FAULT_IMU=9           // five MPU6050 reads failed in a row; cleared by opening the switch
 };

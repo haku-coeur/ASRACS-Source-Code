@@ -28,7 +28,7 @@ Every servo interlock is enforced on the ESP32. No host message can override the
 | Notices | — | `N,imu,…` and `N,cal,…` (0.8.3, below), and `N,reset,REASON` at boot and after `Q` (`POWERON`, `EXT`, `SW`, `PANIC`, `INT_WDT`, `TASK_WDT`, `WDT`, `DEEPSLEEP`, `BROWNOUT`, `SDIO`, `UNKNOWN`) |
 | Faults | 0–8 | adds 9 IMU: five MPU6050 reads failed in a row |
 | Flags | up to 8192 | adds 16384: IMU fault latched |
-| Timing and limits | closing debounce 50 ms, trip 33° | closing debounce 30 ms, trip 32° |
+| Timing and limits | closing debounce 50 ms, trip 33° | closing debounce 30 ms, trip 40° (32° before 1 Dec 2026) |
 | LED | blink patterns | on when armed and healthy, off when killed or faulted |
 
 ## Changes from v3 (firmware 0.8.0)
@@ -118,7 +118,7 @@ The servo controller (`firmware/asracs/servo_drive.cpp`) drives two **SG90 180°
 1. **Switch open** → OFF, no signal (servos limp), fault and calibration cleared. On re-arming the target resets to the measured pitch. Opening the switch also removes servo power in hardware.
 2. **IMU fault latched** (five failed reads in a row) → fault IMU, until the switch opens.
 3. **Not armed**, **IMU not ACTIVE** or **pitch not finite** → OFF. A running calibration becomes fault INTERRUPTED.
-4. **|pitch| > 32°** → fault LIMIT, latched (end stops at about ±35°).
+4. **|pitch| > 40°** → fault LIMIT, latched. Targets stay clamped to ±30°; the 10° margin covers bounce and overshoot. Note the end stops at about ±35°: a model held against them does not reach the trip.
 5. **Fault latched** → no signal until `X` or the switch opens.
 6. **Calibrating** → the calibration sequence.
 7. **Not calibrated** → OFF.
