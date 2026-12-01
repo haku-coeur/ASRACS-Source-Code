@@ -214,7 +214,7 @@ export class RigSimulator {
     if (verb === 'X') {
       if (this.drive === 4) this.calStep = 0;
       this.commandMs = null;
-      if (!(this.fault === 7 && Math.abs(this.pitch) > 30)) { this.fault = 0; this.drive = 0; }
+      if (!(this.fault === 7 && Math.abs(this.pitch) > 40)) { this.fault = 0; this.drive = 0; }
     }
     if (verb === 'G') {
       const value = Number(fields[2]);

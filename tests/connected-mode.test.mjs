@@ -283,9 +283,8 @@ function hilHarness() {
   h.link.receive = line => {
     const message = original(line);
     if (message?.type === 'D') {
-      const d = h.link.fresh ? h.link.telemetry : null;
-      engine.setRigState({ pitchDeg: d ? d.pitch : NaN, pitchRateDps: d ? d.pitchRate : 0,
-        valid: !!d && d.sensorValid && d.calibrated, armed: h.link.followReady });
+      engine.setRigState({ pitchDeg: h.link.effectivePitch, pitchRateDps: h.link.effectivePitchRate,
+        valid: h.link.attitudeValid, armed: h.link.followReady });
       if (h.link.followReady && flying() && h.link.sendTarget(engine.rigTarget())) sentTargets.push(engine.rigTarget());
     }
     return message;
@@ -359,12 +358,28 @@ test('Connected flight pauses on stale rig telemetry and on an IMU fault', () =>
   h.sim.setSwitch(true);
   h.run(400);
   assert.equal(h.flying(), true);
-  // IMU fault on the rig: engine sensor fault, parked.
+  // Brief 1-2 frame IMU glitch (< 150 ms) is bridged without disarming the engine.
   h.sim.setImuValid(false);
-  h.run(200);
+  h.run(100);
+  assert.equal(h.link.followReady, true);
+  assert.equal(h.flying(), true);
+  // Sustained IMU fault (>= 150 ms): engine sensor fault, parked.
+  h.run(100);
   assert.equal(h.flying(), false);
   h.sim.setImuValid(true);
   h.run(300);
+  assert.equal(h.flying(), true);
+  // A 40 deg limit fault clears with X once back inside +/-40 deg (e.g. 35 deg).
+  h.sim.pitch = 40.5;
+  h.run(50);
+  assert.equal(h.link.telemetry.fault, 7);
+  h.sim.pitch = 35;
+  h.link.stopServos();
+  h.run(50);
+  assert.equal(h.link.telemetry.fault, 0);
+  h.link.resumeServos();
+  h.sim.pitch = 4;
+  h.run(200);
   assert.equal(h.flying(), true);
   // Rig goes silent: after 1 s the link is stale; the app then feeds an
   // invalid state and the engine parks. The rig itself stops after 500 ms.

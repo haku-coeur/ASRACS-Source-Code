@@ -1,5 +1,10 @@
 # Changelog
 
+## Connected Pull-up scenario & IMU/tracking resilience — 1 December 2026
+
+- **Brief IMU dropouts while following:** single failed I²C reads or horn-jolt spikes during large servo moves (such as Pull-up) dropped `Monitor::state` to `SENSOR_FAULT` for one tick, which made `ServoDrive::tick` release the servos (`DRIVE_OFF`), made `RigLink.followReady` flicker false, and stopped the Connected scenario early. `imu.cpp` now keeps the sensor ready across transient read errors below the 5-read fault limit, `core.cpp` keeps the complementary-filter attitude across gaps up to 250 ms, `ServoDrive::tick` holds the current angle across IMU dropouts up to 0.5 s while actively following (matching calibration), and `RigLink` / `runScenario` bridge transient IMU dropouts without aborting the run.
+- **High-angle tracking & 40° limit cleanup:** `TRACK_TOL_DEG` moves from 6° to 12° so high-angle linkage gain and overshoot inside the ±30°→±40° margin during sustained Pull-up holds do not latch a false `FAULT_STALL`, while a blocked shaft (> 12° off for 1.5 s) still trips. `ServoDrive::stop()` and `RigSimulator` now clear `FAULT_LIMIT` once inside ±40° (was ±30°), re-arming clamps `target_` to ±30° so `D` frames stay valid between 30° and 40°, and `runScenario` reports the exact `rigPauseReason` when a scenario stops.
+
 ## Firmware · pitch trip at 40° — 1 December 2026
 
 The pitch-limit trip (fault LIMIT) moves from 32° to **40°** (`PITCH_TRIP_DEG`). The model bounced past 32° while the flight held it at the ±30° command limit, and the rig cut the servos. Targets stay clamped to ±30°, so the 10° margin covers bounce and overshoot. The dashboard's fault text, the rig simulator, the docs and bench step 18.3 say 40°. A new native check confirms 35° no longer trips; 40.5° still does. Note that the end stops sit near ±35°: a model held against them stays inside the trip, so the tracking check (STALL, more than 6° off for 1.5 s) and the switch remain the protection there. Reflash required; calibrations are kept.

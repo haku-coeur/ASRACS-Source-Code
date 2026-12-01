@@ -28,8 +28,10 @@ constexpr float PITCH_LIMIT_DEG=30;          // plan B: "Pitch limit, set in fir
 constexpr float PITCH_TRIP_DEG=40;
 constexpr uint32_t COMMAND_TIMEOUT_MS=500;   // signals off if the dashboard target goes stale
 // Tracking check: once the ramp has arrived and settled, the measured pitch
-// must stay within this of the commanded angle.
-constexpr float TRACK_TOL_DEG=6;
+// must stay within this of the commanded angle. 12 deg (was 6) accommodates
+// the 10 deg overshoot margin up to PITCH_TRIP_DEG and linkage nonlinearity at
+// +/-30 deg during sustained pull-ups while still catching a blocked shaft.
+constexpr float TRACK_TOL_DEG=12;
 constexpr uint32_t TRACK_SETTLE_MS=800, TRACK_MS=1500;
 // SG90 nominal mapping (about 500..2400 us over 180 deg) until calibrated.
 constexpr float NOMINAL_US_PER_DEG=10.5f;

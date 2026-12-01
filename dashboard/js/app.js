@@ -142,7 +142,7 @@ function stopScenario(message) {
   if (!app.scenario) return;
   const { def } = endScenario();
   recorder.stop();
-  if (message) { toast.show(message, 'warning'); note(`${def.name} stopped early. ${message}`, 'warning'); }
+  if (message) note(`${def.name} stopped early. ${message}`, 'warning');
   render();
 }
 function finishScenario() {
@@ -159,9 +159,22 @@ function runScenario(seconds) {
   const s = app.scenario;
   if (!s) return;
   if (!app.engine || !client.fresh) { stopScenario('Flight-engine data stopped, so the scenario stopped. The partial run was not saved.'); return; }
-  if (s.mode === 'connected' && !rig.followReady) {
-    stopScenario('The rig stopped following (switch, IMU, servos or Stop), so the scenario stopped. The partial run was not saved.');
-    return;
+  if (s.mode === 'connected') {
+    if (rig.followReady) s.imuDropoutAt = null;
+    else {
+      const d = rig.fresh ? rig.telemetry : null;
+      // Match firmware CAL_IMU_GAP_MS (500 ms): while the servos hold through a
+      // brief IMU sample dropout with no fault and the switch closed, keep running.
+      const transientImu = !!d && !d.killed && d.calibrated && !d.calibrating && d.armed &&
+        d.servoCalibrated && d.drive !== 4 && d.drive !== 5 && d.fault === 0 && !rig.held;
+      if (transientImu) {
+        s.imuDropoutAt ??= now();
+        if (now() - s.imuDropoutAt <= 500) return;
+      }
+      const reason = rigPauseReason(presentationContext().rig);
+      stopScenario(`The rig stopped following (${reason}), so the scenario stopped. The partial run was not saved.`);
+      return;
+    }
   }
   const result = s.runner.step(seconds);
   if (result?.input) {
@@ -615,9 +628,8 @@ function rigReceived(line, generation) {
 }
 function feedEngine() {
   if (!app.engine?.hardware) return;
-  const d = rig.fresh ? rig.telemetry : null;
-  app.engine.setRigState({ pitchDeg: d ? d.pitch : NaN, pitchRateDps: d ? d.pitchRate : 0,
-    valid: !!d && d.sensorValid && d.calibrated, armed: rig.followReady });
+  app.engine.setRigState({ pitchDeg: rig.effectivePitch, pitchRateDps: rig.effectivePitchRate,
+    valid: rig.attitudeValid, armed: rig.followReady });
 }
 
 function startEngine(hardware) {
@@ -963,9 +975,10 @@ function frame(time) {
   const wasFresh = !!client.telemetry && !client.stale;
   client.tick();
   if (connected()) {
+    const wasValid = rig.attitudeValid;
     const rigWasFresh = rig.fresh;
     rig.tick();
-    if (rigWasFresh && !rig.fresh) { feedEngine(); render(); }
+    if ((rigWasFresh && !rig.fresh) || (wasValid && !rig.attitudeValid)) { feedEngine(); render(); }
   }
   if (wasFresh && client.stale) {
     history.add({ time, source: client.source, bootId: client.identity?.bootId, valid: false });

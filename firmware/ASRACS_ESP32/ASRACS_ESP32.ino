@@ -5,7 +5,7 @@
 // MG90S 360 pitch servos on GPIO27/GPIO13, pulsed only by servoPulse() under the drive interlocks.
 // Source SHA-256:
 // protocol.h: 2aa8e3469a009f995fb70d43bc3c7110ff1947072ebf766d2bf5c958064fd989
-// servo_drive.h: ab36d9f60704090049383d846563cb41d759a5f4fe02da43fe31e3fde8c5d30c
+// servo_drive.h: 6b2a42a4b59bcaccb432be9c8b5326bc72464112a4ecb48702709f685eaf04ce
 // core.h: 8e0feb392cc64a80ac7783e910654b7c528e381cd7508c8bb9da7f750b1d0982
 // flight_log.h: 1f16bbbdc894b657892c9b6bacc4f222ee49a1fbaba4666a673d279f4e3c821e
 // config.h: 6348290ba0d14616cdbfb162de858a256e07099ae623e5087fea9498c342cd51
@@ -14,10 +14,10 @@
 // imu.h: 449d1a75e46c66182914b197244fbbffa4d5019eb48c452e8884490717dfad9f
 // storage.h: 22bb329b746442bcf934d27f0d53333291788c052d574568d63f1c3f075062a7
 // protocol.cpp: f23b499f9b8fa76e078903f90fb38c7a1ec1d0515e247b49e6479c3fc8d5f8d9
-// servo_drive.cpp: 0c12407b7364dd6c24be51e87ed0e52d6c5b5b7bdf1fa3e086096ce0a6e3fbcf
-// core.cpp: 92e52be283b8daaa445a539f1e157db574978f7037a43b2eedcaf58c219dde3b
+// servo_drive.cpp: bd8c115b921282142c9e38db798138f6e933437b795182c502e37cd7a0f9ccad
+// core.cpp: 1c3d479717c62fc451020083ce0f51fb3b15a873c16072346ce5e2f11e45ca3c
 // flight_log.cpp: 0e4a338c5a87f177fa042f6af9b2180965b8722f845101e746671de1584c44b5
-// imu.cpp: 9c86f941db254c79fce38499ec2fcf08ff60af95ea6335f7fa04657027501d10
+// imu.cpp: aa09a35d90bf2bdddd8521ff9d2a2cf728574f23dcf1695af6273236d4a04b12
 // storage.cpp: 3659c95494b675dbc30704334a241f0588d802bc4be3a50f004838ecd334d068
 // hal.cpp: 409ea149c54b6df657355e3c710c9f3c3057abc6ac9c7735dae12bd8fdce7a00
 // asracs.ino: c0a0950d6fd80783fad0474d825709c8541f13459dd00538d67f825c809823ed
@@ -97,8 +97,10 @@ constexpr float PITCH_LIMIT_DEG=30;          // plan B: "Pitch limit, set in fir
 constexpr float PITCH_TRIP_DEG=40;
 constexpr uint32_t COMMAND_TIMEOUT_MS=500;   // signals off if the dashboard target goes stale
 // Tracking check: once the ramp has arrived and settled, the measured pitch
-// must stay within this of the commanded angle.
-constexpr float TRACK_TOL_DEG=6;
+// must stay within this of the commanded angle. 12 deg (was 6) accommodates
+// the 10 deg overshoot margin up to PITCH_TRIP_DEG and linkage nonlinearity at
+// +/-30 deg during sustained pull-ups while still catching a blocked shaft.
+constexpr float TRACK_TOL_DEG=12;
 constexpr uint32_t TRACK_SETTLE_MS=800, TRACK_MS=1500;
 // SG90 nominal mapping (about 500..2400 us over 180 deg) until calibrated.
 constexpr float NOMINAL_US_PER_DEG=10.5f;
@@ -667,7 +669,7 @@ void ServoDrive::stop() {
   if (state_==DRIVE_CALIBRATING) step_=CAL_IDLE;
   release();
   haveCommand_=false;
-  if (fault_==FAULT_LIMIT && std::fabs(lastPitch_)>PITCH_LIMIT_DEG) return; // still beyond: keep it
+  if (fault_==FAULT_LIMIT && std::fabs(lastPitch_)>PITCH_TRIP_DEG) return; // still beyond: keep it
   fault_=FAULT_NONE; detail_="";
   state_=DRIVE_OFF;
 }
@@ -678,6 +680,7 @@ bool ServoDrive::setSpeed(float dps) {
 }
 void ServoDrive::release() {
   engaged_=false;
+  attLost_=false;
   arrived_=trackTiming_=false;
   out_={};
 }
@@ -710,7 +713,7 @@ DriveOutputs ServoDrive::tick(const DriveInputs& in) {
   if (std::isfinite(in.pitchDeg)) lastPitch_=in.pitchDeg;
   out_={};
   // Re-armed: start from where the model is, with no target, so nothing snaps.
-  if (in.enabled && !wasEnabled_) { target_=lastPitch_; haveCommand_=false; release(); }
+  if (in.enabled && !wasEnabled_) { target_=clampf(lastPitch_,-PITCH_LIMIT_DEG,PITCH_LIMIT_DEG); haveCommand_=false; release(); }
   wasEnabled_=in.enabled;
   // Interlocks come first and always win. Opening the switch is the reset.
   if (!in.enabled) {
@@ -739,10 +742,25 @@ DriveOutputs ServoDrive::tick(const DriveInputs& in) {
       if (step_!=CAL_SETTLE) emit(work_,angle_,calMask());
       return out_;
     }
+    if (engaged_ && cal_.valid && commandFresh(in.ms)) {
+      // Same 0.5 s bridge while actively following: a single failed I2C read or
+      // horn-jolt spike holds the current angle instead of dropping limp.
+      if (!attLost_) { attLost_=true; attLostMs_=in.ms; }
+      if (uint32_t(in.ms-attLostMs_)<=CAL_IMU_GAP_MS) {
+        emit(cal_,angle_,3);
+        state_=DRIVE_HOLDING;
+        return out_;
+      }
+    }
     if (state_!=DRIVE_FAULT) { release(); state_=DRIVE_OFF; }
     return out_;
   }
-  if (attLost_) { attLost_=false; calArrived_=false; }   // back: restart the current measurement window
+  if (attLost_) {
+    attLost_=false;
+    calArrived_=false;
+    if (arrived_) arrivedMs_=in.ms;
+    trackTiming_=false;
+  }
   if (std::fabs(in.pitchDeg)>PITCH_TRIP_DEG) {
     if (state_!=DRIVE_FAULT || fault_!=FAULT_LIMIT) fail(FAULT_LIMIT);
     return out_;
@@ -1071,8 +1089,10 @@ void Monitor::tick(uint32_t ms, bool switchLow, const Sample& sample) {
       pitch_=roll_=pitchRate_=rollRate_=yawRate_=0;
     }
   } else if (!good) {
-    attitudeInitialized_=false;
-    gravityExcursion_=false;
+    if (!haveSample_ || uint32_t(ms-lastSampleMs_)>250) {
+      attitudeInitialized_=false;
+      gravityExcursion_=false;
+    }
   }
   if (!sensorValid_) gravityLimited_=false;
   if (!sensorValid_ && wasValid) ++errors_;
@@ -1197,10 +1217,10 @@ int imuWhoAmI() { return lastWho; }
 uint8_t imuAddress() { return lastAddr; }
 bool takeImuFault() { const bool v=faultEvent; faultEvent=false; return v; }
 static void readFailed() {
-  ready=false;
   if (++failures<IMU_FAIL_LIMIT) return;
   // Five in a row: report the fault (the caller cuts the servos and latches
   // it), clear the bus and start the MPU6050 again at 100 kHz.
+  ready=false;
   failures=0;
   faultEvent=true;
   recoverBus();

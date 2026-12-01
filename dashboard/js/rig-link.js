@@ -20,8 +20,9 @@ const VERBS = Object.freeze({ C: 'IMU calibration', A: 'Servo calibration', G: '
 
 export class RigLink {
   constructor({ onChange = () => {}, onEvent = () => {}, onIncompatible = () => {},
-    clock = () => performance.now(), timeoutMs = 1800, staleMs = 1000, targetIntervalMs = 40 } = {}) {
-    Object.assign(this, { onChange, onEvent, onIncompatible, clock, timeoutMs, staleMs, targetIntervalMs });
+    clock = () => performance.now(), timeoutMs = 1800, staleMs = 1000, targetIntervalMs = 40,
+    imuGapMs = 150 } = {}) {
+    Object.assign(this, { onChange, onEvent, onIncompatible, clock, timeoutMs, staleMs, targetIntervalMs, imuGapMs });
     this.nextId = 1;
     this.detach();
   }
@@ -42,6 +43,9 @@ export class RigLink {
     this.lastAt = 0;
     this.lastSeq = null;
     this.stale = true;
+    this.lastValidImuAt = -Infinity;
+    this.lastValidPitch = null;
+    this.imuGapBridged = false;
     this.pending = new Map();
     this.lastTargetAt = -Infinity;
     this.lastTarget = null;
@@ -53,11 +57,35 @@ export class RigLink {
   id() { const id = this.nextId; this.nextId = id === 65535 ? 1 : id + 1; return id; }
   get compatible() { return !!this.identity && !!this.send; }
   get fresh() { return !!this.telemetry && !this.stale && this.clock() - this.lastAt < this.staleMs; }
+  // Bridges 1-2 frames of transient single-sample I2C / horn-jolt IMU dropouts
+  // while the switch stays closed and no fault is latched.
+  get imuReady() {
+    const d = this.telemetry;
+    if (!this.fresh || !d || d.killed || !d.calibrated || d.calibrating) return false;
+    if (d.state === 3 && d.sensorValid) return true;
+    return d.state === 2 && d.fault === 0 && this.lastValidPitch !== null &&
+      this.clock() - this.lastValidImuAt < this.imuGapMs;
+  }
+  get attitudeValid() {
+    const d = this.telemetry;
+    if (!this.fresh || !d || !d.calibrated || d.calibrating) return false;
+    return d.sensorValid || this.imuReady;
+  }
+  get effectivePitch() {
+    const d = this.telemetry;
+    if (!this.fresh || !d) return NaN;
+    return d.sensorValid ? d.pitch : this.imuReady ? this.lastValidPitch : NaN;
+  }
+  get effectivePitchRate() {
+    const d = this.telemetry;
+    if (!this.fresh || !d) return 0;
+    return d.sensorValid ? d.pitchRate : 0;
+  }
   // The rig will follow targets: switch closed and armed, IMU ready, servos
   // calibrated, no fault, no calibration running and no dashboard Stop held.
   get followReady() {
     const d = this.telemetry;
-    return this.fresh && !!d && !d.killed && d.state === 3 && d.armed && d.servoCalibrated &&
+    return this.imuReady && !!d && d.armed && d.servoCalibrated &&
       d.drive !== 4 && d.drive !== 5 && !this.held;
   }
 
@@ -152,6 +180,7 @@ export class RigLink {
         for (const pending of this.pending.values()) clearTimeout(pending.timer);
         this.pending.clear();
         this.telemetry = null; this.report = null; this.lastSeq = null; this.stale = true;
+        this.lastValidImuAt = -Infinity; this.lastValidPitch = null; this.imuGapBridged = false;
         this.onEvent(`Device restarted (boot ${message.bootId}). Servos stopped; if the switch is closed, open it once to re-arm.`, 'warning');
       }
       this.identity = message;
@@ -169,6 +198,17 @@ export class RigLink {
       this.telemetry = message;
       this.lastAt = this.clock();
       this.stale = false;
+      if (message.killed || !message.calibrated || message.calibrating || message.fault !== 0) {
+        this.lastValidImuAt = -Infinity;
+        this.lastValidPitch = null;
+        this.imuGapBridged = false;
+      } else if (message.state === 3 && message.sensorValid && Number.isFinite(message.pitch)) {
+        this.lastValidImuAt = this.lastAt;
+        this.lastValidPitch = message.pitch;
+        this.imuGapBridged = false;
+      } else {
+        this.imuGapBridged = this.lastValidPitch !== null && this.lastAt - this.lastValidImuAt < this.imuGapMs;
+      }
       this.describeChanges(previous, message);
       this.emit();
       return message;
@@ -283,9 +323,14 @@ export class RigLink {
   }
 
   tick() {
-    if (this.telemetry && !this.stale && this.clock() - this.lastAt >= this.staleMs) {
+    const now = this.clock();
+    if (this.telemetry && !this.stale && now - this.lastAt >= this.staleMs) {
       this.stale = true;
+      this.imuGapBridged = false;
       this.onEvent('Rig telemetry stale. The rig stops its servos 0.5 s after the last target.', 'warning');
+      this.emit();
+    } else if (this.imuGapBridged && now - this.lastValidImuAt >= this.imuGapMs) {
+      this.imuGapBridged = false;
       this.emit();
     }
   }

@@ -181,8 +181,10 @@ void Monitor::tick(uint32_t ms, bool switchLow, const Sample& sample) {
       pitch_=roll_=pitchRate_=rollRate_=yawRate_=0;
     }
   } else if (!good) {
-    attitudeInitialized_=false;
-    gravityExcursion_=false;
+    if (!haveSample_ || uint32_t(ms-lastSampleMs_)>250) {
+      attitudeInitialized_=false;
+      gravityExcursion_=false;
+    }
   }
   if (!sensorValid_) gravityLimited_=false;
   if (!sensorValid_ && wasValid) ++errors_;

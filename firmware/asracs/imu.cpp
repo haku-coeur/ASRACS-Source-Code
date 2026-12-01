@@ -76,10 +76,10 @@ int imuWhoAmI() { return lastWho; }
 uint8_t imuAddress() { return lastAddr; }
 bool takeImuFault() { const bool v=faultEvent; faultEvent=false; return v; }
 static void readFailed() {
-  ready=false;
   if (++failures<IMU_FAIL_LIMIT) return;
   // Five in a row: report the fault (the caller cuts the servos and latches
   // it), clear the bus and start the MPU6050 again at 100 kHz.
+  ready=false;
   failures=0;
   faultEvent=true;
   recoverBus();

@@ -291,18 +291,49 @@ void testInterlocksAndFaults() {
   d.stop(); d.tick(bad); ms+=10; assert(d.fault()==FAULT_IMU);
   DriveInputs open=rig.inputs(ms); open.enabled=false; d.tick(open); ms+=10;
   assert(d.state()==DRIVE_OFF && d.fault()==FAULT_NONE);
-  // No trip inside the 40 degree margin (a bounce past the 30 degree command limit).
+  // No trip inside the 40 degree margin (a bounce past the 30 degree command limit),
+  // and re-arming there clamps target() to +/-30 deg so D frames stay valid.
   rig.pitch=35; rig.horn[0]=rig.horn[1]=35;
+  DriveInputs openHigh=rig.inputs(ms); openHigh.enabled=false; d.tick(openHigh); ms+=10;
   d.tick(rig.inputs(ms)); ms+=10;
-  assert(d.fault()!=FAULT_LIMIT);
-  // Trip beyond 40 degrees; stop() cannot clear it until back in range.
+  assert(d.fault()!=FAULT_LIMIT && near(d.target(),drive::PITCH_LIMIT_DEG,0.01f));
+  // Trip beyond 40 degrees; stop() cannot clear it until back inside +/-40 deg.
   rig.pitch=40.5f;
   d.tick(rig.inputs(ms)); ms+=10;
   assert(d.fault()==FAULT_LIMIT && !d.outputs().left);
   d.stop(); assert(d.fault()==FAULT_LIMIT);
-  rig.pitch=20; rig.horn[0]=rig.horn[1]=20;
+  rig.pitch=35; rig.horn[0]=rig.horn[1]=35;
   d.tick(rig.inputs(ms)); ms+=10; d.stop(); assert(d.fault()==FAULT_NONE);
-  // A blocked shaft: the model does not follow, the drive lets go.
+  rig.pitch=20; rig.horn[0]=rig.horn[1]=20;
+  d.tick(rig.inputs(ms)); ms+=10;
+  // Active following bridges a brief (< 500 ms) IMU dropout by holding the
+  // current angle instead of going limp, and releases after > 500 ms.
+  run(d,rig,ms,1500,true,20);
+  assert(d.state()==DRIVE_HOLDING && d.outputs().left && d.outputs().right);
+  for (int i=0;i<30;++i) {
+    if (ms%50==0) d.setTarget(20,ms);
+    DriveInputs gap=rig.inputs(ms); gap.attitudeReady=false;
+    const DriveOutputs o=d.tick(gap);
+    assert(o.left && o.right && d.state()==DRIVE_HOLDING);
+    rig.step(o,0.01f); ms+=10;
+  }
+  run(d,rig,ms,200,true,20);
+  assert(d.state()==DRIVE_HOLDING && d.fault()==FAULT_NONE);
+  for (int i=0;i<55;++i) {
+    if (ms%50==0) d.setTarget(20,ms);
+    DriveInputs gap=rig.inputs(ms); gap.attitudeReady=false;
+    rig.step(d.tick(gap),0.01f); ms+=10;
+  }
+  assert(d.state()==DRIVE_OFF && !d.outputs().left && !d.outputs().right);
+  // High-angle overshoot inside the 40 deg trip margin (38 deg at a 30 deg
+  // command) stays within the 12 deg tracking tolerance during a pull-up hold.
+  rig.pitch=30; rig.horn[0]=rig.horn[1]=30;
+  run(d,rig,ms,500,true,30);
+  rig.blocked=true; rig.pitch=38;
+  run(d,rig,ms,3000,true,30);
+  assert(d.fault()==FAULT_NONE && d.state()==DRIVE_HOLDING);
+  rig.blocked=false;
+  // A blocked shaft (> 12 deg off): the model does not follow, the drive lets go.
   rig.pitch=0; rig.horn[0]=rig.horn[1]=0; rig.blocked=true;
   uint32_t t=0;
   for (;t<8000 && d.state()!=DRIVE_FAULT;t+=50) run(d,rig,ms,50,true,15);

@@ -69,7 +69,7 @@ IDs are integers 1..65535. The device answers each request with `K,id,verb` (acc
 | `C,id` | IMU calibration (stationary, level) | Switch **open**: the servos have no power | `KILLED` (switch closed), `BUSY` |
 | `BENCH_CAL_UNCOUPLED[,id[,mode]]` | Servo calibration. Mode 0 both servos (default), 1 left only, 2 right only, 3 pair check ([below](#servo-calibration-a)). Never started at boot; no single-letter form | Switch **closed**, armed, IMU ACTIVE, \|pitch\| ≤ 18°. Mode 3 also needs both servos calibrated. | `SWITCH`, `ARM`, `IMU`, `LEVEL`, `PAIR`, `BUSY`, `RANGE` (mode not 0..3) |
 | `S,id,deg` | Target pitch. −90..90 is parsed; the rig clamps to ±30°. | Always acknowledged. It is used only if every interlock holds. | `RANGE` |
-| `X,id` | Stop: drop the target, cancel calibration, outputs off, clear a fault | Always. A limit fault stays while \|pitch\| > 30°. | — |
+| `X,id` | Stop: drop the target, cancel calibration, outputs off, clear a fault | Always. A limit fault stays while \|pitch\| > 40°. | — |
 | `G,id,dps` | Ramp speed: how fast the commanded servo angle moves, 1..60 °/s. Default 15 at every boot. | Always | `RANGE` |
 | `L,id,cursor,count` | Read the RAM log (below) | No read in progress | `BUSY`, `GAP` |
 
@@ -117,7 +117,7 @@ The servo controller (`firmware/asracs/servo_drive.cpp`) drives two **SG90 180°
 
 1. **Switch open** → OFF, no signal (servos limp), fault and calibration cleared. On re-arming the target resets to the measured pitch. Opening the switch also removes servo power in hardware.
 2. **IMU fault latched** (five failed reads in a row) → fault IMU, until the switch opens.
-3. **Not armed**, **IMU not ACTIVE** or **pitch not finite** → OFF. A running calibration becomes fault INTERRUPTED.
+3. **Not armed** → OFF (or fault INTERRUPTED during calibration). **IMU not ACTIVE** or **pitch not finite** → holds the current commanded angle for up to 0.5 s while actively following a fresh target or calibrating, then OFF (or fault INTERRUPTED during calibration).
 4. **|pitch| > 40°** → fault LIMIT, latched. Targets stay clamped to ±30°; the 10° margin covers bounce and overshoot. Note the end stops at about ±35°: a model held against them does not reach the trip.
 5. **Fault latched** → no signal until `X` or the switch opens.
 6. **Calibrating** → the calibration sequence.
@@ -131,7 +131,7 @@ The servo controller (`firmware/asracs/servo_drive.cpp`) drives two **SG90 180°
 
 **Both servos, one angle.** Each servo has its own calibration: the pulse that holds the model level, its microseconds per degree and its direction. Both are commanded to the same pitch, so with correct calibrations they agree and do not fight through the dowel. If they disagree (for example a horn slipped on its spline), the pair check fails.
 
-**Tracking check.** Once the ramp has arrived and 0.8 s has passed, the measured pitch must stay within 6° of the commanded angle. If it does not for 1.5 s (blocked shaft, slipping horn), the outputs are removed and fault STALL latches.
+**Tracking check.** Once the ramp has arrived and 0.8 s has passed, the measured pitch must stay within 12° of the commanded angle. If it does not for 1.5 s (blocked shaft, slipping horn), the outputs are removed and fault STALL latches.
 
 ### Servo calibration (A)
 

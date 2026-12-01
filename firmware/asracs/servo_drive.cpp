@@ -81,7 +81,7 @@ void ServoDrive::stop() {
   if (state_==DRIVE_CALIBRATING) step_=CAL_IDLE;
   release();
   haveCommand_=false;
-  if (fault_==FAULT_LIMIT && std::fabs(lastPitch_)>PITCH_LIMIT_DEG) return; // still beyond: keep it
+  if (fault_==FAULT_LIMIT && std::fabs(lastPitch_)>PITCH_TRIP_DEG) return; // still beyond: keep it
   fault_=FAULT_NONE; detail_="";
   state_=DRIVE_OFF;
 }
@@ -92,6 +92,7 @@ bool ServoDrive::setSpeed(float dps) {
 }
 void ServoDrive::release() {
   engaged_=false;
+  attLost_=false;
   arrived_=trackTiming_=false;
   out_={};
 }
@@ -124,7 +125,7 @@ DriveOutputs ServoDrive::tick(const DriveInputs& in) {
   if (std::isfinite(in.pitchDeg)) lastPitch_=in.pitchDeg;
   out_={};
   // Re-armed: start from where the model is, with no target, so nothing snaps.
-  if (in.enabled && !wasEnabled_) { target_=lastPitch_; haveCommand_=false; release(); }
+  if (in.enabled && !wasEnabled_) { target_=clampf(lastPitch_,-PITCH_LIMIT_DEG,PITCH_LIMIT_DEG); haveCommand_=false; release(); }
   wasEnabled_=in.enabled;
   // Interlocks come first and always win. Opening the switch is the reset.
   if (!in.enabled) {
@@ -153,10 +154,25 @@ DriveOutputs ServoDrive::tick(const DriveInputs& in) {
       if (step_!=CAL_SETTLE) emit(work_,angle_,calMask());
       return out_;
     }
+    if (engaged_ && cal_.valid && commandFresh(in.ms)) {
+      // Same 0.5 s bridge while actively following: a single failed I2C read or
+      // horn-jolt spike holds the current angle instead of dropping limp.
+      if (!attLost_) { attLost_=true; attLostMs_=in.ms; }
+      if (uint32_t(in.ms-attLostMs_)<=CAL_IMU_GAP_MS) {
+        emit(cal_,angle_,3);
+        state_=DRIVE_HOLDING;
+        return out_;
+      }
+    }
     if (state_!=DRIVE_FAULT) { release(); state_=DRIVE_OFF; }
     return out_;
   }
-  if (attLost_) { attLost_=false; calArrived_=false; }   // back: restart the current measurement window
+  if (attLost_) {
+    attLost_=false;
+    calArrived_=false;
+    if (arrived_) arrivedMs_=in.ms;
+    trackTiming_=false;
+  }
   if (std::fabs(in.pitchDeg)>PITCH_TRIP_DEG) {
     if (state_!=DRIVE_FAULT || fault_!=FAULT_LIMIT) fail(FAULT_LIMIT);
     return out_;
