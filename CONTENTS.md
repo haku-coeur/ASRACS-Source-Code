@@ -25,6 +25,7 @@ A clean copy of the ASRACS code and its data logs, taken from `Downloads\ASRACS`
 
 ## Running it
 
+- Get the code: `git clone https://github.com/haku-coeur/ASRACS-Source-Code.git` (a SHA-256 repository: Git 2.42 or newer).
 - Dashboard: `npm start`, then open http://localhost:8080/dashboard/ in Chrome or Edge.
 - JavaScript tests: `npm test`. All 136 pass from this folder.
 - Firmware build: `scripts/build-firmware.ps1` needs the Arduino IDE with the ESP32 core 3.3.x.
