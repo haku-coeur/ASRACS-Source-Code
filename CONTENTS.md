@@ -10,7 +10,6 @@ A clean copy of the ASRACS code and its data logs, taken from `Downloads\ASRACS`
 | `firmware/asracs/` | Firmware modules the sketch is generated from |
 | `firmware/tests/` | Native firmware tests (servo drive, protocol, IMU, switch) |
 | `firmware/tools/I2C_Scanner/` | Stand-alone I2C scanner for checking the MPU6050 |
-| `SG90_Servo/` | Stand-alone bench sketch for the two SG90 servos, with its schematic |
 | `dashboard/` | Browser dashboard: cockpit, rig link, flight scenarios, Flight Analysis page, vendored Three.js, fonts |
 | `simulation/` | Browser flight engine (physics, envelope, advisory) and the rig simulator (`?rig=sim`) |
 | `tests/` | JavaScript tests (protocol, Connected mode, physics, single-sketch checks) |
